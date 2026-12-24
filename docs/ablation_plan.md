@@ -355,7 +355,8 @@ condition: (3, 18), (3, 24), (6, 18), (6, 24). Layers 9 and 12 are descriptive.
     `spk_sim_other` is then reported next to the floor's (0.317) as the identity cost.
     Beating the other layers is not success.
 
-**Test procedure.**
+**Test procedure.** *(The primary rows were changed from pooled to severe only by
+Revision 1 below, before any DTW training.)*
 - As registered: 924 paired rows (308 clips × 3 severities pooled), 48 speakers,
   two-sided Wilcoxon signed-rank on the per-speaker differences, 95% speaker-clustered
   bootstrap CI (10,000 resamples, seed 42), Holm-Bonferroni within each of H3, H4 and H5
@@ -433,3 +434,70 @@ frames, speech frames only:
 - Part of the error is not DTW's: the simulated reverb delays the distorted audio by
   1.1-1.5 frames, which `tempo_segments` does not record.
 - Details: `results/cv27_dtw_alignment/README.md`.
+
+### Amendment 4, Revision 1 (2026-12-24 12:46 +0700, before any DTW training)
+
+No DTW-trained model exists at this point, so none of these decisions could be based on a
+DTW result. Where this revision differs from the text above, the revision applies.
+
+#### Unchanged
+
+- **Success criterion (H5).** Output CER significantly below the CER of the distorted
+  input: speaker-level Wilcoxon signed-rank, Holm-Bonferroni, α = 0.05.
+- **Deep-layer hypothesis (H4).** Deep layers (18, 24) are easier to understand than
+  shallow layers (3, 6). It stays as registered although STOI under `tempo` points the
+  other way. A significant result in the opposite direction is reported as a finding
+  ("contradicted"), not dropped or reworded.
+- **DTW feature.** wav2vec2 layer 6 (`w2v06`), chosen on validation by the rule committed
+  before the diagnostics ran. Layers 3, 6 and 9 were near-tied (speech p95 4.57, 4.52 and
+  4.56 frames). The oracle it was compared with is itself about 1.1-1.5 frames off on
+  severe clips, because `tempo_segments` does not record the reverb delay.
+
+#### Primary analysis: severe only
+
+- **Primary.** H3, H4, the trade-off and H5 are tested on the 308 **severe** test clips
+  (48 speakers), against the severe floor. Training uses severe clips only, so this is the
+  condition the models were trained for. Families, tests and Holm correction are
+  otherwise unchanged.
+- **Secondary.** Mild and moderate measure generalisation to severities not seen in
+  training. They are reported separately with the same statistics and uncorrected p-values,
+  and cannot establish or rescue H3, H4 or H5. The pooled result is also reported as
+  secondary.
+
+**What was known when this was decided.** The choice precedes every DTW result, but not
+the W2 and `tempo` ablation results on the same test set:
+- W2 layer-9 `tempo` CER minus floor was +0.300 at mild, +0.162 at moderate and +0.073 at
+  severe (0.729 against 0.656). Severe is thus where the gap to the floor was smallest.
+  The reason for the choice is the match with training, but it also favours H5.
+- The floor's `spk_sim_other` depends strongly on severity: 0.429 mild, 0.315 moderate,
+  0.206 severe (0.317 pooled). Under `tempo` at severe, layers 3, 6 and 9 scored 0.259,
+  0.242 and 0.242, above the severe floor, while in the pooled data they were below it.
+  The identity cost named under H5 is therefore read against the severe floor, 0.206.
+
+#### Stage 2: fine-tuned vocoder
+
+| stage | system |
+|---|---|
+| Stage 1 | mapper + HiFi-GAN UNIVERSAL_V1 (everything above) |
+| Stage 2 | the same frozen mapper + HiFi-GAN fine-tuned on that mapper's outputs |
+
+- **Why.** The universal vocoder was trained on mels of natural speech, not on the
+  smoothed mels a mapper predicts. Fine-tuning on mapper outputs targets that mismatch.
+- **Data.** Mapper outputs for the **train split only** (2,383 severe clips), starting
+  from UNIVERSAL_V1. Validation is used for model selection. Test clips are never used
+  for training or for any choice.
+- **No oracle information.** A mapper output lies on the distorted timeline and must be
+  paired with a clean waveform. That pairing may use the audio-only DTW map, never
+  `tempo_segments` or another distortion parameter.
+- **Evaluation.** The same as Stage 1: the same test clips, severe primary and
+  mild/moderate secondary, and the same metrics (CER, `spk_sim_other`, F0 and STOI). The
+  success criterion is also the same: CER below the distorted floor, speaker-level
+  Wilcoxon, Holm across the Stage 2 systems tested, as a family separate from Stage 1.
+- **Stage 2 against Stage 1.** The paired difference per layer is reported for every
+  metric, descriptively. An improvement over Stage 1 is not success by itself.
+- **Reporting.** Both stages are reported whatever the outcome. A Stage 2 success does not
+  replace a Stage 1 failure: a claim names the stage it holds for.
+- **Still open.** The layers to fine-tune (all six by default), the number of steps, the
+  learning rate, the losses and the exact mel/waveform pairing are fixed in a further
+  amendment before any Stage 2 training. Stage 1 test results may be known by then; that
+  amendment will say so, and any selection among layers or settings uses validation only.
