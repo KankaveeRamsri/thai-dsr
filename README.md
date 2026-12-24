@@ -290,16 +290,14 @@ Metric definitions are in the docstring of `scripts/evaluate_cv_aligned.py`.
 
 #### Fixed-layer ablation
 
-Tempo alignment is the standard for all new runs. Layers 3, 6, 9, 12, 18 and 24 are all trained with identical code. This recipe adds per-dimension mapper input normalisation, with statistics from the train split only (`configs/train.yaml` `data.input_norm`). Layer 9 is retrained under it; the W2 layer-9 run stays as the W2 result. The pre-registered plan, with the layer index convention, hypotheses and test procedure, is in `docs/ablation_plan.md`.
+Layers 3, 6, 9, 12, 18 and 24 are all trained with identical code: per-dimension mapper input normalisation with statistics from the train split only (`configs/train.yaml` `data.input_norm`), 50 epochs, seed 42. The pre-registered plan, with the layer index convention, hypotheses and test procedure, is in `docs/ablation_plan.md`.
 
-**On Kaggle** (the current route): `notebooks/kaggle_ablation.ipynb` does everything in one unattended "Save & Run All" run, for each layer in `LAYERS`:
+**Alignment.** From Amendment 4 on, `--alignment dtw` is the primary condition. The clean target is moved onto the distorted timeline by dynamic time warping between audio features (`src/utils/dtw_align.py`), and nothing in that path reads a distortion parameter. `--alignment tempo` uses the logged `tempo_segments` and is kept only as an oracle upper bound (`results/cv27_ablation/`).
 
-- extract that layer on the GPU
-- train with the recipe at commit b6c04e3
-- save `best.pt`, `run_info.json`, `input_norm.npz`, `train.log` and the loss curve to `/kaggle/working/runs/`
-- delete the embeddings
-
-Its input is one Kaggle Dataset, `thai-dsr-cv27-ablation`: the distorted wavs, tempo mels, manifests, checksums and a layer-9 reference.
+1. `python scripts/cache_dtw_targets.py --feature w2v06` caches the targets in `<data root>/mel_cache/dtw/`. The feature type was chosen on the validation split (`results/cv27_dtw_alignment/`).
+2. `python scripts/build_kaggle_dtw_dataset.py` builds the Kaggle Dataset folder `thai-dsr-cv27-dtw`: severe wavs, DTW targets, manifests, checksums and a six-layer reference. It holds no distortion parameters.
+3. `notebooks/kaggle_ablation.ipynb` does the rest in one unattended "Save & Run All" run. It checks all six layers against the Mac reference, then for each layer extracts it on the GPU, trains, and saves `best.pt`, `run_info.json`, `input_norm.npz`, `train.log` and the loss curve to `/kaggle/working/runs/cv27_layer<NN>_dtw/`.
+4. `ALIGNMENT=dtw scripts/run_ablation_eval.sh` scores the runs into `mapper_dtw_norm_layer<NN>`.
 
 **On Colab** (the earlier route, kept for reference):
 

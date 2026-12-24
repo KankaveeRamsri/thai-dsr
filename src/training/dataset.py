@@ -11,6 +11,7 @@
 #   - Apply padding/collation for variable-length audio in batches
 #   - Read dataset-related settings from configs/data.yaml
 
+import json
 import os
 
 import numpy as np
@@ -29,7 +30,7 @@ MANIFEST_PATH = REPO_ROOT / "data" / "manifest.csv"
 DISTORTED_EMBEDDINGS_DIR = REPO_ROOT / "data" / "embeddings" / "distorted"
 
 DEFAULT_SEVERITY = "severe"
-ALIGNMENTS = ("linear", "tempo")
+ALIGNMENTS = ("linear", "tempo", "dtw")
 
 
 class DysarthricDataset(Dataset):
@@ -51,11 +52,18 @@ class DysarthricDataset(Dataset):
       timeline with the logged tempo segments (``distortion_params``, a CSV
       with clip_id, severity and tempo_segments). The embedding is then
       interpolated only for the 50 Hz -> mel frame-rate change, so input and
-      target are frame-aligned.
+      target are frame-aligned. Oracle information: upper bound only.
+    - ``"dtw"``: the same frame-aligned setup, but the target comes from dynamic
+      time warping between clean and distorted audio features
+      (src/utils/dtw_align.py). It is read from ``mel_cache_dir`` (required,
+      written by scripts/cache_dtw_targets.py). Passing ``distortion_params``
+      is an error: this path must not see any distortion information
+      (docs/ablation_plan.md, Amendment 4).
 
-    ``mel_cache_dir`` (optional) holds precomputed ``clean/<utterance_id>.npy``
-    and ``tempo/<utterance_id>_<severity>.npy`` targets written by
-    scripts/cache_cv_mels.py with these same methods, so items are identical.
+    ``mel_cache_dir`` (optional for linear and tempo) holds precomputed
+    ``clean/<utterance_id>.npy`` and ``tempo/<utterance_id>_<severity>.npy``
+    targets written by scripts/cache_cv_mels.py with these same methods, so
+    items are identical.
     ``preload=True`` reads every embedding and target into RAM once.
     """
 
@@ -75,7 +83,15 @@ class DysarthricDataset(Dataset):
             raise ValueError(f"alignment must be one of {ALIGNMENTS}, got {alignment!r}")
         if alignment == "tempo" and distortion_params is None:
             raise ValueError("alignment='tempo' needs distortion_params")
+        if alignment == "dtw" and distortion_params is not None:
+            raise ValueError("alignment='dtw' must not be given distortion_params (no oracle information)")
+        if alignment == "dtw" and mel_cache_dir is None:
+            raise ValueError("alignment='dtw' needs mel_cache_dir (scripts/cache_dtw_targets.py)")
         self.alignment = alignment
+        self.alignment_meta = None
+        if alignment == "dtw":
+            with open(os.path.join(os.fspath(mel_cache_dir), "dtw", "dtw_meta.json"), encoding="utf-8") as handle:
+                self.alignment_meta = json.load(handle)
         self.embeddings_dir = os.fspath(embeddings_dir)
         self.layer = (
             get_selected_layer(train_config_path) if layer is None else int(layer)
@@ -123,8 +139,8 @@ class DysarthricDataset(Dataset):
         row = self.manifest.iloc[index]
         embedding = self._load_distorted_embedding(row["utterance_id"], row["severity"])
         if self.mel_cache_dir is not None:
-            if self.alignment == "tempo":
-                name = os.path.join("tempo", f"{row['utterance_id']}_{row['severity']}.npy")
+            if self.alignment in ("tempo", "dtw"):
+                name = os.path.join(self.alignment, f"{row['utterance_id']}_{row['severity']}.npy")
             else:
                 name = os.path.join("clean", f"{row['utterance_id']}.npy")
             return embedding, np.load(os.path.join(self.mel_cache_dir, name))

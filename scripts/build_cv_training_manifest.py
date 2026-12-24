@@ -3,7 +3,8 @@
 
 Inputs (all tracked in data/manifests/):
   cv27_th_speaker_split.csv    clip -> client_id, split, sentence
-  cv27_th_distortion_params.csv one row per distorted file (kept/excluded, path)
+  cv27_th_distorted_index.csv   one row per distorted file (path, length); no
+                                distortion parameter is read here
   cv27_th_clean_16k_index.csv   clean 16 kHz wav per clip
 
 Outputs:
@@ -42,12 +43,11 @@ def main():
         args.manifest = root / "training_manifest.csv"
 
     split = pd.read_csv(MANIFESTS / "cv27_th_speaker_split.csv", dtype=str)
-    params = pd.read_csv(MANIFESTS / "cv27_th_distortion_params.csv")
+    index = pd.read_csv(MANIFESTS / "cv27_th_distorted_index.csv")
     clean = pd.read_csv(MANIFESTS / "cv27_th_clean_16k_index.csv")
 
-    kept = params[params["kept"]]
-    rows = kept.merge(clean[["clip_id", "clean_path"]], on="clip_id", validate="many_to_one")
-    rows = rows.merge(split[["clip_id", "sentence"]], on="clip_id", validate="many_to_one")
+    rows = index.merge(clean[["clip_id", "clean_path"]], on="clip_id", validate="many_to_one")
+    rows = rows.merge(split[["clip_id", "client_id", "sentence"]], on="clip_id", validate="many_to_one")
     manifest = pd.DataFrame({
         "utterance_id": rows["clip_id"],
         "speaker_id": rows["client_id"],
@@ -55,7 +55,7 @@ def main():
         "distorted_path": [str(resolve_data_path(p, root)) for p in rows["distorted_path"]],
         "severity": rows["severity"],
         "transcript": rows["sentence"],
-        "duration_sec": (rows["output_samples"] / 16000).round(4),
+        "duration_sec": (rows["n_samples"] / 16000).round(4),
     }).sort_values(["utterance_id", "severity"])
 
     args.manifest.parent.mkdir(parents=True, exist_ok=True)

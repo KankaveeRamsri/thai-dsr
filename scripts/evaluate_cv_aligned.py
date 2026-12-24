@@ -25,7 +25,7 @@ Mapper inference (--alignment, plus --linear-length for linear models)
         the same model, but the embedding is interpolated to the DISTORTED mel
         frame count, the only length known at deployment; no oracle. The
         output is on the distorted timeline.
-  tempo  (default name mapper_tempo)
+  tempo, dtw  (default name mapper_tempo, mapper_dtw)
         the embedding is interpolated only for the frame-rate change, to the
         DISTORTED mel frame count, as in training; no oracle. The output is on
         the distorted timeline.
@@ -270,7 +270,7 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--system", choices=(*SYSTEM_TIMELINE, "mapper"), required=True)
     parser.add_argument("--checkpoint", help="mapper checkpoint (for --system mapper)")
-    parser.add_argument("--alignment", choices=("linear", "tempo"),
+    parser.add_argument("--alignment", choices=("linear", "tempo", "dtw"),
                         help="what the mapper was trained with (for --system mapper)")
     parser.add_argument("--linear-length", choices=("oracle", "deploy"), default="oracle",
                         help="linear models only: interpolate the embedding to the clean (oracle) or the "
@@ -464,6 +464,8 @@ def main():
                              "training (uses the clean duration as an oracle)",
             "linear_deploy": "linear model; embedding interpolated to the DISTORTED mel frame count "
                              "(no oracle; differs from how it was trained)",
+            "dtw": "dtw model (targets aligned from audio features only); embedding interpolated to the "
+                   "DISTORTED mel frame count, as in training",
             "tempo": "tempo model; embedding interpolated to the DISTORTED mel frame count, as in training",
         }[variant],
         "reference": "untouched clean clip; " + (

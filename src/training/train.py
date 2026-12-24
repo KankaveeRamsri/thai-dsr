@@ -409,17 +409,21 @@ def parse_args():
                         help="Every N steps save checkpoints/step_N.pt and checkpoints/latest.pt (0 = off).")
     parser.add_argument("--max-steps", type=int, default=0,
                         help="Stop after N optimizer steps (0 = no limit).")
-    parser.add_argument("--alignment", choices=("linear", "tempo"), default="linear",
+    parser.add_argument("--alignment", choices=("linear", "tempo", "dtw"), default="linear",
                         help="linear (default): stretch the embedding over the clean mel. "
                              "tempo: warp the clean mel onto the distorted timeline with the "
-                             "logged tempo segments (needs --distortion-params).")
+                             "logged tempo segments (needs --distortion-params; oracle upper bound). "
+                             "dtw: the same, from audio features only, using the targets "
+                             "cached by scripts/cache_dtw_targets.py (needs --mel-cache-dir; "
+                             "refuses --distortion-params).")
     parser.add_argument("--distortion-params", default=None,
                         help="CSV with clip_id, severity, tempo_segments (for --alignment tempo).")
     parser.add_argument("--embeddings-dir", default=None,
                         help="Directory of cached distorted embeddings "
                              "(default: <data.yaml embeddings_dir>/distorted).")
     parser.add_argument("--mel-cache-dir", default=None,
-                        help="Precomputed clean/ and tempo/ target mels (scripts/cache_cv_mels.py).")
+                        help="Precomputed target mels: clean/ and tempo/ (scripts/cache_cv_mels.py), "
+                             "dtw/ (scripts/cache_dtw_targets.py).")
     parser.add_argument("--preload", action="store_true",
                         help="Read all embeddings and target mels into RAM once (use --num-workers 0).")
     parser.add_argument("--device", default=None,
@@ -618,6 +622,7 @@ def main():
         "max_steps": args.max_steps,
         "alignment": args.alignment,
         "distortion_params": args.distortion_params,
+        "dtw_feature": (dataset.alignment_meta or {}).get("feature"),
         "embeddings_dir": embeddings_dir,
         "fixed_splits": args.fixed_splits,
         "mel_cache_dir": args.mel_cache_dir,
@@ -672,6 +677,8 @@ def main():
             if checkpoint.get("unfreeze_top_layers") != args.unfreeze_top_layers:
                 raise ValueError("--resume-checkpoint was saved with a different --unfreeze-top-layers")
             encoder.load_top_state_dict(checkpoint["wav2vec2_top_layers_state_dict"])
+        if checkpoint.get("alignment", args.alignment) != args.alignment:
+            raise ValueError(f"{resume_path} was trained with --alignment {checkpoint['alignment']}")
         resumed_step = int(checkpoint.get("global_step", 0))
         if input_norm and not (torch.equal(mapper.input_mean.cpu(), input_mean)
                                and torch.equal(mapper.input_std.cpu(), input_std)):
@@ -699,7 +706,10 @@ def main():
 
     def payload_extra():
         """Extra checkpoint keys: resume state, plus step/encoder state when those options are on."""
-        extra = {"rng_state": capture_rng_state(generator), "best_epoch": best_epoch}
+        extra = {"rng_state": capture_rng_state(generator), "best_epoch": best_epoch,
+                 "alignment": args.alignment}
+        if dataset.alignment_meta is not None:
+            extra["alignment_meta"] = dataset.alignment_meta
         if input_norm_meta is not None:
             extra["input_norm"] = input_norm_meta
         if extras is None:
