@@ -1,0 +1,9 @@
+stage,feature,clips,signed_median,abs_median,abs_p95,abs_median_offset_removed,abs_p95_offset_removed
+tempo,logmel,61,-0.19,0.77,2.34,0.75,2.29
+tempo,w2v06,61,-0.24,0.91,2.81,0.88,2.8
+tempo + noise,logmel,61,0.02,0.95,3.39,0.95,3.39
+tempo + noise,w2v06,61,-0.08,0.96,3.36,0.96,3.35
+tempo + noise + reverb,logmel,61,-1.58,1.78,4.87,1.13,4.2
+tempo + noise + reverb,w2v06,61,-1.29,1.54,4.57,1.15,3.82
+real severe clip,logmel,61,-1.53,2.02,5.77,1.37,5.77
+real severe clip,w2v06,61,-1.08,1.41,4.64,1.13,4.14

@@ -408,3 +408,28 @@ definition, after the final LayerNorm.
   `dtw_meta.json`.
 - Runs: `cv27_layer<NN>_dtw/`. Evaluation: `mapper_dtw_norm_layer<NN>/`.
 - Diagnostics: `results/cv27_dtw_alignment/`.
+
+#### Outcome of the feature choice (2026-12-24, before any DTW training)
+
+The registered rule gives **`w2v06`** on the 305 severe validation clips. Errors are in mel
+frames, speech frames only:
+
+| feature | median | p95 |
+|---|---|---|
+| linear stretch (baseline) | 8.52 | 26.79 |
+| logmel | 1.92 | 5.54 |
+| w2v03 | 1.58 | 4.57 |
+| **w2v06** | 1.39 | 4.52 |
+| w2v09 | 1.33 | 4.56 |
+| w2v12 | 1.35 | 4.78 |
+| w2v18 | 1.43 | 5.57 |
+| w2v24 | 1.55 | 6.48 |
+
+- Layers 3, 6 and 9 are practically tied. The choice says nothing about which layer is
+  the better mapper input.
+- The targets come from a layer that is itself under test. All six runs share them, but
+  layer 6 could be slightly favoured. H3 uses layer 6 as a shallow layer, so if a layer-6
+  contrast decides H3 or H4, the layer-3 contrast is reported beside it.
+- Part of the error is not DTW's: the simulated reverb delays the distorted audio by
+  1.1-1.5 frames, which `tempo_segments` does not record.
+- Details: `results/cv27_dtw_alignment/README.md`.

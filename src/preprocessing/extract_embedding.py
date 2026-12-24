@@ -68,6 +68,17 @@ def load_audio(wav_path):
     return waveform.squeeze(0).numpy()
 
 
+def registered_hidden_states(outputs):
+    """The 25 hidden states with index 24 taken after the encoder's final LayerNorm.
+
+    transformers 4.x puts the post-LayerNorm output in ``hidden_states[24]``, 5.x
+    the output of block 24 before it. ``last_hidden_state`` is post-LayerNorm in
+    both, which is the definition of layer 24 in docs/ablation_plan.md
+    (Deviation 3, Amendment 4).
+    """
+    return (*outputs.hidden_states[:-1], outputs.last_hidden_state)
+
+
 def extract_all_hidden_states(wav_path, feature_extractor, model, device):
     """Run inference and return a tuple of hidden states, one per layer.
 
@@ -87,8 +98,7 @@ def extract_all_hidden_states(wav_path, feature_extractor, model, device):
         outputs = model(input_values, output_hidden_states=True)
 
     # outputs.hidden_states is a tuple: (embeddings, layer_1, layer_2, ..., layer_N)
-    hidden_states = outputs.hidden_states
-    return hidden_states
+    return registered_hidden_states(outputs)
 
 
 def _layer_indices(layer, count=NUM_HIDDEN_STATE_LAYERS):

@@ -17,6 +17,7 @@ import torch
 import torchaudio
 from transformers import Wav2Vec2FeatureExtractor, Wav2Vec2Model
 
+from src.preprocessing.extract_embedding import registered_hidden_states
 from src.utils.config import (
     DEFAULT_MODEL_CONFIG_PATH,
     DEFAULT_TRAIN_CONFIG_PATH,
@@ -106,7 +107,7 @@ class Wav2Vec2ContentEncoder:
         with torch.no_grad():
             outputs = self.model(input_values, output_hidden_states=True)
 
-        hidden_state = outputs.hidden_states[self.layer]  # (1, T, 1024)
+        hidden_state = registered_hidden_states(outputs)[self.layer]  # (1, T, 1024)
         return hidden_state.squeeze(0).cpu().numpy()
 
     def encode_all_layers(self, wav_path):
@@ -126,4 +127,4 @@ class Wav2Vec2ContentEncoder:
         with torch.no_grad():
             outputs = self.model(input_values, output_hidden_states=True)
 
-        return tuple(h.squeeze(0).cpu().numpy() for h in outputs.hidden_states)
+        return tuple(h.squeeze(0).cpu().numpy() for h in registered_hidden_states(outputs))
