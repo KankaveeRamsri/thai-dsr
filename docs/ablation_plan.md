@@ -279,3 +279,132 @@ Remedy: open, to be decided.
 - (b) Retrain layer 24 on post-LN embeddings, as registered.
 - Either way, future Kaggle runs must pin the transformers version, or check every
   extracted layer against a Mac reference.
+
+### Amendment 4 (2026-12-24, before any DTW diagnostics or DTW training): alignment without oracle information, and new hypotheses
+
+**Why.** `--alignment tempo` builds the training target from the logged `tempo_segments`
+of the simulated distortion. That is information a real recording does not have, so
+every tempo result is an oracle result. The system must learn from the raw distorted
+audio alone. The research question also changes: does the choice of layer trade speaker
+identity against intelligibility, and is any output easier to understand than the
+distorted input it started from?
+
+#### Conditions
+
+| condition | target | role |
+|---|---|---|
+| `dtw` | clean mel moved onto the distorted timeline by dynamic time warping between clean and distorted **audio features** | **primary** |
+| `tempo` | clean mel warped with `tempo_segments` (the existing runs) | oracle upper bound only, never a proposed system |
+
+- The parallel clean clip is used to build training targets, as in any supervised
+  mapping. At inference the system gets the distorted audio only, as before.
+- The `dtw` training path (feature extraction, alignment, target cache, training
+  manifest, dataset, trainer, Kaggle notebook) never opens
+  `cv27_th_distortion_params.csv` and never receives a tempo segment, rate, SNR or any
+  other distortion parameter. `--alignment dtw` together with `--distortion-params` is
+  an error. The training manifest is built from a plain file index (paths, checksums,
+  sample counts, severity label) instead.
+- Everything else is the Amendment 1 recipe, unchanged: layers 3, 6, 9, 12, 18, 24;
+  input normalisation; 2,383 severe train clips; 50 epochs; seed 42; `best.pt` by
+  validation loss (now against the DTW target).
+- All six runs share one set of DTW targets.
+
+#### DTW configuration (fixed here, before any diagnostic is run)
+
+- Grid: the HiFi-GAN mel frame grid (22.05 kHz, hop 256, 11.6 ms) for both clips.
+- Feature types compared:
+  - `logmel`: the 80-band HiFi-GAN log-mel; Euclidean distance.
+  - `w2v03`, `w2v06`, `w2v09`, `w2v12`, `w2v18`, `w2v24`: frozen wav2vec2 layers,
+    linearly interpolated to the mel grid at their true frame centres; cosine distance.
+  - Every type is first z-normalised per dimension within each clip.
+- Path: both ends fixed; Sakoe-Chiba symmetric step pattern with slope constraint P = 1
+  (local slope between 1/2 and 2, path weights sum to a constant). No other window.
+- Time map: linear interpolation between the end points of successive steps, so it is
+  continuous and strictly increasing. No smoothing.
+- The slope range is the textbook P = 1 constraint, not the distortion's logged rate
+  range. The simulated rates do fall inside it, which favours DTW here. Real
+  dysarthric speech can be slower than half of typical speed; that is a limitation.
+
+#### Diagnostics and choice of feature type (validation split only)
+
+- The DTW map is compared with the oracle map from `tempo_segments` on the 305 severe
+  validation clips. The error of a distorted frame is |DTW clean position − oracle clean
+  position| in mel frames. Median and p95 are reported per feature type, over all
+  frames and over speech frames (clean frame energy within 40 dB of the clip maximum),
+  with uniform linear stretching as the baseline.
+- **Rule.** Among types whose speech-frame median is within 1 mel frame of the best
+  median, take the lowest speech-frame p95.
+- The oracle is used here only to pick one of seven feature types. No oracle value enters
+  a target or a model. This is still an indirect use of simulation labels, and is
+  reported as such. Test clips are not used.
+- The chosen type is recorded below ("Outcome") before training.
+
+#### Hypotheses
+
+The deep/shallow contrasts are layers {3, 6} against {18, 24}, all in the `dtw`
+condition: (3, 18), (3, 24), (6, 18), (6, 24). Layers 9 and 12 are descriptive.
+
+- **H3 (identity).** Shallow layers preserve the speaker better: higher `spk_sim_other`
+  for the shallow layer. 4 tests.
+- **H4 (intelligibility).** Deep layers are easier to understand: lower CER for the deep
+  layer. 4 tests.
+- **Trade-off.** Supported for a pair only if both H3 and H4 are supported for it.
+- **H5 (success criterion).** The output is more intelligible than its input: CER of
+  layer L below the CER of the distorted input (floor). 6 tests, one per layer.
+  - The thesis goal is met by a layer only if H5 is supported for it. Its
+    `spk_sim_other` is then reported next to the floor's (0.317) as the identity cost.
+    Beating the other layers is not success.
+
+**Test procedure.**
+- As registered: 924 paired rows (308 clips × 3 severities pooled), 48 speakers,
+  two-sided Wilcoxon signed-rank on the per-speaker differences, 95% speaker-clustered
+  bootstrap CI (10,000 resamples, seed 42), Holm-Bonferroni within each of H3, H4 and H5
+  at α = 0.05, and the same supported / contradicted / not supported rule.
+- CER comes from `scripts/evaluate_asr.py` (Whisper large-v3, pinned settings) on the
+  native output. A speaker's CER is Σ edits / Σ reference characters over that
+  speaker's rows.
+- Per-severity results are descriptive. Training uses severe clips only, so severe is
+  the matched condition and mild/moderate test generalisation.
+- Seed rule: a decision that hinges on a difference below 0.02 (cosine) or 0.02 (CER) is
+  re-run with seed 43 before any claim.
+- The two primary endpoints, CER and `spk_sim_other`, need no time alignment. Metrics
+  that do (`stoi_melwarp`, `pesq_melwarp`, F0, `mel_l1_clean`) still use
+  `tempo_segments` for **scoring only** and are secondary.
+
+**Oracle gap.** Per layer, `dtw` minus `tempo` on CER and `spk_sim_other` is reported
+descriptively. The `tempo` layer-24 checkpoint is invalid (Deviation 3), so layer 24 has
+no upper bound.
+
+**What is already known (so these are not blind tests).**
+- The `tempo` runs were scored on this same test set. There, layer 3 beat layer 9 and
+  layer 18 lost to it on `spk_sim_other`, so H3 is close to a replication.
+- CER was never computed for the six ablation runs, so H4 and H5 are new. STOI under
+  `tempo` was highest for layer 3 and lower for layer 18, which points against H4.
+- The W2 layer-9 `tempo` model has a *higher* CER than the floor at every severity
+  (0.637 against 0.459 pooled), even with oracle alignment. H5 is therefore a demanding
+  criterion and may well fail.
+
+#### Explaining the layers
+
+Each layer needs an account of what its features encode, not only a downstream score.
+The diagnostics above give one piece: how well each layer matches the same speech
+across the distortion. Probes for speaker, F0 and phonetic content on the frozen features
+will be specified in a later amendment before they are run. They are descriptive.
+
+#### Layer 24
+
+This settles Deviation 3 with remedy (b): layer 24 is retrained on the registered
+definition, after the final LayerNorm.
+- The extraction code takes index 24 from `last_hidden_state`, which is the
+  post-LayerNorm output whatever the transformers version puts in `hidden_states[24]`.
+- Before any training, the notebook compares **all six** layers on 12 clips with
+  embeddings extracted on the Mac (transformers 4.57.6) and stops if any relative L2
+  error exceeds 1e-3.
+- The pre-LayerNorm layer-24 checkpoint is not used for any claim.
+
+#### Artefacts
+
+- Targets: `<data root>/mel_cache/dtw/`, with the feature type and DTW settings in
+  `dtw_meta.json`.
+- Runs: `cv27_layer<NN>_dtw/`. Evaluation: `mapper_dtw_norm_layer<NN>/`.
+- Diagnostics: `results/cv27_dtw_alignment/`.
