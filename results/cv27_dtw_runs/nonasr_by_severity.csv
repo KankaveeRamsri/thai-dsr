@@ -1,0 +1,379 @@
+system,row,severity,metric,n,mean,ci_low,ci_high
+distorted,floor (distorted input),mild,stoi_melwarp,0,,,
+distorted,floor (distorted input),mild,pesq_melwarp,0,,,
+distorted,floor (distorted input),mild,stoi,308,0.6978,0.6837,0.7104
+distorted,floor (distorted input),mild,pesq,308,1.1575,1.1409,1.1751
+distorted,floor (distorted input),mild,spk_sim_other,308,0.4289,0.4087,0.4496
+distorted,floor (distorted input),mild,f0_corr,308,0.8728,0.8471,0.8945
+distorted,floor (distorted input),mild,f0_rmse_st,308,1.66,1.5345,1.805
+distorted,floor (distorted input),mild,vuv_agree,308,0.9145,0.9079,0.9209
+distorted,floor (distorted input),mild,hnr_db,308,9.6537,9.0197,10.243
+distorted,floor (distorted input),moderate,stoi_melwarp,0,,,
+distorted,floor (distorted input),moderate,pesq_melwarp,0,,,
+distorted,floor (distorted input),moderate,stoi,308,0.5518,0.5347,0.5679
+distorted,floor (distorted input),moderate,pesq,308,1.0785,1.0704,1.0871
+distorted,floor (distorted input),moderate,spk_sim_other,308,0.3154,0.2984,0.3322
+distorted,floor (distorted input),moderate,f0_corr,308,0.8122,0.7769,0.8454
+distorted,floor (distorted input),moderate,f0_rmse_st,308,2.7667,2.6093,2.9506
+distorted,floor (distorted input),moderate,vuv_agree,308,0.8839,0.8746,0.8931
+distorted,floor (distorted input),moderate,hnr_db,308,7.6923,7.0789,8.2898
+distorted,floor (distorted input),severe,stoi_melwarp,0,,,
+distorted,floor (distorted input),severe,pesq_melwarp,0,,,
+distorted,floor (distorted input),severe,stoi,308,0.4794,0.464,0.4943
+distorted,floor (distorted input),severe,pesq,308,1.064,1.057,1.0714
+distorted,floor (distorted input),severe,spk_sim_other,308,0.2064,0.1943,0.2181
+distorted,floor (distorted input),severe,f0_corr,307,0.7055,0.6515,0.7536
+distorted,floor (distorted input),severe,f0_rmse_st,307,3.9707,3.722,4.2705
+distorted,floor (distorted input),severe,vuv_agree,308,0.8466,0.8333,0.8595
+distorted,floor (distorted input),severe,hnr_db,308,4.3453,3.9079,4.7818
+mapper_dtw_norm_layer03,dtw layer 3,mild,stoi_melwarp,308,0.6216,0.6089,0.6341
+mapper_dtw_norm_layer03,dtw layer 3,mild,pesq_melwarp,308,1.1289,1.113,1.1459
+mapper_dtw_norm_layer03,dtw layer 3,mild,stoi,308,0.6021,0.589,0.6147
+mapper_dtw_norm_layer03,dtw layer 3,mild,pesq,308,1.1171,1.1032,1.1319
+mapper_dtw_norm_layer03,dtw layer 3,mild,spk_sim_other,308,0.2729,0.2567,0.2887
+mapper_dtw_norm_layer03,dtw layer 3,mild,f0_corr,308,0.5565,0.4976,0.6125
+mapper_dtw_norm_layer03,dtw layer 3,mild,f0_rmse_st,308,4.1965,3.9525,4.4523
+mapper_dtw_norm_layer03,dtw layer 3,mild,vuv_agree,308,0.8821,0.8615,0.9011
+mapper_dtw_norm_layer03,dtw layer 3,mild,hnr_db,308,8.8462,7.7918,9.861
+mapper_dtw_norm_layer03,dtw layer 3,moderate,stoi_melwarp,308,0.6105,0.5983,0.6221
+mapper_dtw_norm_layer03,dtw layer 3,moderate,pesq_melwarp,308,1.1716,1.1547,1.1888
+mapper_dtw_norm_layer03,dtw layer 3,moderate,stoi,308,0.5785,0.5654,0.5909
+mapper_dtw_norm_layer03,dtw layer 3,moderate,pesq,308,1.1482,1.133,1.1635
+mapper_dtw_norm_layer03,dtw layer 3,moderate,spk_sim_other,308,0.2754,0.2579,0.2924
+mapper_dtw_norm_layer03,dtw layer 3,moderate,f0_corr,308,0.5491,0.4882,0.6076
+mapper_dtw_norm_layer03,dtw layer 3,moderate,f0_rmse_st,308,3.7033,3.3775,4.0392
+mapper_dtw_norm_layer03,dtw layer 3,moderate,vuv_agree,308,0.8767,0.8594,0.8933
+mapper_dtw_norm_layer03,dtw layer 3,moderate,hnr_db,308,9.5682,8.4716,10.6655
+mapper_dtw_norm_layer03,dtw layer 3,severe,stoi_melwarp,308,0.5971,0.5849,0.6093
+mapper_dtw_norm_layer03,dtw layer 3,severe,pesq_melwarp,308,1.2029,1.1832,1.2234
+mapper_dtw_norm_layer03,dtw layer 3,severe,stoi,308,0.5595,0.548,0.5708
+mapper_dtw_norm_layer03,dtw layer 3,severe,pesq,308,1.1665,1.1512,1.1822
+mapper_dtw_norm_layer03,dtw layer 3,severe,spk_sim_other,308,0.2726,0.2541,0.2912
+mapper_dtw_norm_layer03,dtw layer 3,severe,f0_corr,308,0.5196,0.4366,0.5969
+mapper_dtw_norm_layer03,dtw layer 3,severe,f0_rmse_st,308,3.7891,3.4043,4.1923
+mapper_dtw_norm_layer03,dtw layer 3,severe,vuv_agree,308,0.8686,0.8507,0.8856
+mapper_dtw_norm_layer03,dtw layer 3,severe,hnr_db,308,9.53,8.3603,10.7063
+mapper_dtw_norm_layer06,dtw layer 6,mild,stoi_melwarp,308,0.6334,0.6221,0.6445
+mapper_dtw_norm_layer06,dtw layer 6,mild,pesq_melwarp,308,1.1391,1.1232,1.1556
+mapper_dtw_norm_layer06,dtw layer 6,mild,stoi,308,0.6097,0.599,0.62
+mapper_dtw_norm_layer06,dtw layer 6,mild,pesq,308,1.1238,1.1097,1.1383
+mapper_dtw_norm_layer06,dtw layer 6,mild,spk_sim_other,308,0.2366,0.2202,0.2523
+mapper_dtw_norm_layer06,dtw layer 6,mild,f0_corr,308,0.3908,0.3077,0.4689
+mapper_dtw_norm_layer06,dtw layer 6,mild,f0_rmse_st,308,4.9414,4.5235,5.3602
+mapper_dtw_norm_layer06,dtw layer 6,mild,vuv_agree,308,0.8565,0.8369,0.8754
+mapper_dtw_norm_layer06,dtw layer 6,mild,hnr_db,308,5.9661,5.3649,6.562
+mapper_dtw_norm_layer06,dtw layer 6,moderate,stoi_melwarp,308,0.6044,0.5925,0.6161
+mapper_dtw_norm_layer06,dtw layer 6,moderate,pesq_melwarp,308,1.1507,1.1334,1.1684
+mapper_dtw_norm_layer06,dtw layer 6,moderate,stoi,308,0.5749,0.5624,0.5869
+mapper_dtw_norm_layer06,dtw layer 6,moderate,pesq,308,1.1301,1.1153,1.1455
+mapper_dtw_norm_layer06,dtw layer 6,moderate,spk_sim_other,308,0.2507,0.234,0.267
+mapper_dtw_norm_layer06,dtw layer 6,moderate,f0_corr,308,0.464,0.3822,0.5423
+mapper_dtw_norm_layer06,dtw layer 6,moderate,f0_rmse_st,308,4.0924,3.7387,4.4597
+mapper_dtw_norm_layer06,dtw layer 6,moderate,vuv_agree,308,0.8532,0.8317,0.8739
+mapper_dtw_norm_layer06,dtw layer 6,moderate,hnr_db,308,6.8228,5.9765,7.6782
+mapper_dtw_norm_layer06,dtw layer 6,severe,stoi_melwarp,308,0.5796,0.5676,0.5918
+mapper_dtw_norm_layer06,dtw layer 6,severe,pesq_melwarp,308,1.1498,1.1329,1.1672
+mapper_dtw_norm_layer06,dtw layer 6,severe,stoi,308,0.5461,0.5347,0.5576
+mapper_dtw_norm_layer06,dtw layer 6,severe,pesq,308,1.1259,1.112,1.1406
+mapper_dtw_norm_layer06,dtw layer 6,severe,spk_sim_other,308,0.2436,0.2254,0.2616
+mapper_dtw_norm_layer06,dtw layer 6,severe,f0_corr,308,0.4022,0.3209,0.4801
+mapper_dtw_norm_layer06,dtw layer 6,severe,f0_rmse_st,308,4.6109,4.2524,4.9759
+mapper_dtw_norm_layer06,dtw layer 6,severe,vuv_agree,308,0.8482,0.828,0.8681
+mapper_dtw_norm_layer06,dtw layer 6,severe,hnr_db,308,7.0547,6.2012,7.9065
+mapper_dtw_norm_layer09,dtw layer 9,mild,stoi_melwarp,308,0.628,0.6167,0.6389
+mapper_dtw_norm_layer09,dtw layer 9,mild,pesq_melwarp,308,1.1382,1.1225,1.1544
+mapper_dtw_norm_layer09,dtw layer 9,mild,stoi,308,0.6057,0.5948,0.6161
+mapper_dtw_norm_layer09,dtw layer 9,mild,pesq,308,1.1257,1.1115,1.1408
+mapper_dtw_norm_layer09,dtw layer 9,mild,spk_sim_other,308,0.2373,0.2207,0.2533
+mapper_dtw_norm_layer09,dtw layer 9,mild,f0_corr,308,0.4131,0.3419,0.4795
+mapper_dtw_norm_layer09,dtw layer 9,mild,f0_rmse_st,308,5.3065,4.8921,5.7168
+mapper_dtw_norm_layer09,dtw layer 9,mild,vuv_agree,308,0.8505,0.831,0.8696
+mapper_dtw_norm_layer09,dtw layer 9,mild,hnr_db,308,5.9584,5.3372,6.5824
+mapper_dtw_norm_layer09,dtw layer 9,moderate,stoi_melwarp,308,0.5997,0.5893,0.6102
+mapper_dtw_norm_layer09,dtw layer 9,moderate,pesq_melwarp,308,1.1515,1.1348,1.1688
+mapper_dtw_norm_layer09,dtw layer 9,moderate,stoi,308,0.5697,0.5584,0.5806
+mapper_dtw_norm_layer09,dtw layer 9,moderate,pesq,308,1.1326,1.1175,1.1483
+mapper_dtw_norm_layer09,dtw layer 9,moderate,spk_sim_other,308,0.2445,0.2273,0.261
+mapper_dtw_norm_layer09,dtw layer 9,moderate,f0_corr,308,0.4552,0.3742,0.5322
+mapper_dtw_norm_layer09,dtw layer 9,moderate,f0_rmse_st,308,4.4773,4.1455,4.8113
+mapper_dtw_norm_layer09,dtw layer 9,moderate,vuv_agree,308,0.8517,0.8302,0.8724
+mapper_dtw_norm_layer09,dtw layer 9,moderate,hnr_db,308,6.9683,6.0928,7.8242
+mapper_dtw_norm_layer09,dtw layer 9,severe,stoi_melwarp,308,0.5719,0.5597,0.584
+mapper_dtw_norm_layer09,dtw layer 9,severe,pesq_melwarp,308,1.1448,1.1293,1.1608
+mapper_dtw_norm_layer09,dtw layer 9,severe,stoi,308,0.5394,0.5276,0.5509
+mapper_dtw_norm_layer09,dtw layer 9,severe,pesq,308,1.127,1.1128,1.1417
+mapper_dtw_norm_layer09,dtw layer 9,severe,spk_sim_other,308,0.2408,0.2239,0.2567
+mapper_dtw_norm_layer09,dtw layer 9,severe,f0_corr,308,0.4419,0.3727,0.5104
+mapper_dtw_norm_layer09,dtw layer 9,severe,f0_rmse_st,308,4.7332,4.3623,5.1124
+mapper_dtw_norm_layer09,dtw layer 9,severe,vuv_agree,308,0.8498,0.8287,0.8702
+mapper_dtw_norm_layer09,dtw layer 9,severe,hnr_db,308,7.0802,6.186,7.9395
+mapper_dtw_norm_layer12,dtw layer 12,mild,stoi_melwarp,308,0.6128,0.6022,0.6234
+mapper_dtw_norm_layer12,dtw layer 12,mild,pesq_melwarp,308,1.1212,1.1067,1.1369
+mapper_dtw_norm_layer12,dtw layer 12,mild,stoi,308,0.5908,0.581,0.6004
+mapper_dtw_norm_layer12,dtw layer 12,mild,pesq,308,1.1118,1.0983,1.1262
+mapper_dtw_norm_layer12,dtw layer 12,mild,spk_sim_other,308,0.1872,0.1713,0.2024
+mapper_dtw_norm_layer12,dtw layer 12,mild,f0_corr,308,0.3093,0.261,0.3552
+mapper_dtw_norm_layer12,dtw layer 12,mild,f0_rmse_st,308,6.9741,6.5842,7.3566
+mapper_dtw_norm_layer12,dtw layer 12,mild,vuv_agree,308,0.8548,0.8436,0.866
+mapper_dtw_norm_layer12,dtw layer 12,mild,hnr_db,308,5.1347,4.9107,5.3573
+mapper_dtw_norm_layer12,dtw layer 12,moderate,stoi_melwarp,308,0.585,0.5752,0.5947
+mapper_dtw_norm_layer12,dtw layer 12,moderate,pesq_melwarp,308,1.1248,1.1099,1.1406
+mapper_dtw_norm_layer12,dtw layer 12,moderate,stoi,308,0.5575,0.5469,0.5678
+mapper_dtw_norm_layer12,dtw layer 12,moderate,pesq,308,1.1121,1.0987,1.1267
+mapper_dtw_norm_layer12,dtw layer 12,moderate,spk_sim_other,308,0.1895,0.1737,0.205
+mapper_dtw_norm_layer12,dtw layer 12,moderate,f0_corr,308,0.3078,0.2649,0.3476
+mapper_dtw_norm_layer12,dtw layer 12,moderate,f0_rmse_st,308,6.6232,6.1967,7.0561
+mapper_dtw_norm_layer12,dtw layer 12,moderate,vuv_agree,308,0.8478,0.8353,0.8606
+mapper_dtw_norm_layer12,dtw layer 12,moderate,hnr_db,308,5.256,4.9661,5.5471
+mapper_dtw_norm_layer12,dtw layer 12,severe,stoi_melwarp,308,0.5594,0.5478,0.571
+mapper_dtw_norm_layer12,dtw layer 12,severe,pesq_melwarp,308,1.1205,1.1054,1.1363
+mapper_dtw_norm_layer12,dtw layer 12,severe,stoi,308,0.5303,0.5196,0.5411
+mapper_dtw_norm_layer12,dtw layer 12,severe,pesq,308,1.1085,1.0953,1.1225
+mapper_dtw_norm_layer12,dtw layer 12,severe,spk_sim_other,308,0.1883,0.1728,0.2035
+mapper_dtw_norm_layer12,dtw layer 12,severe,f0_corr,308,0.3061,0.2559,0.3534
+mapper_dtw_norm_layer12,dtw layer 12,severe,f0_rmse_st,308,6.7599,6.2752,7.2353
+mapper_dtw_norm_layer12,dtw layer 12,severe,vuv_agree,308,0.8424,0.8307,0.8543
+mapper_dtw_norm_layer12,dtw layer 12,severe,hnr_db,308,5.4003,5.1746,5.6262
+mapper_dtw_norm_layer18,dtw layer 18,mild,stoi_melwarp,308,0.6145,0.6041,0.6248
+mapper_dtw_norm_layer18,dtw layer 18,mild,pesq_melwarp,308,1.133,1.1177,1.1493
+mapper_dtw_norm_layer18,dtw layer 18,mild,stoi,308,0.5919,0.5817,0.6016
+mapper_dtw_norm_layer18,dtw layer 18,mild,pesq,308,1.122,1.1078,1.137
+mapper_dtw_norm_layer18,dtw layer 18,mild,spk_sim_other,308,0.2092,0.194,0.2239
+mapper_dtw_norm_layer18,dtw layer 18,mild,f0_corr,308,0.3409,0.288,0.3916
+mapper_dtw_norm_layer18,dtw layer 18,mild,f0_rmse_st,308,6.4779,6.0949,6.883
+mapper_dtw_norm_layer18,dtw layer 18,mild,vuv_agree,308,0.8355,0.8173,0.8531
+mapper_dtw_norm_layer18,dtw layer 18,mild,hnr_db,308,5.2313,4.715,5.7631
+mapper_dtw_norm_layer18,dtw layer 18,moderate,stoi_melwarp,308,0.5863,0.5762,0.5959
+mapper_dtw_norm_layer18,dtw layer 18,moderate,pesq_melwarp,308,1.1351,1.1194,1.1517
+mapper_dtw_norm_layer18,dtw layer 18,moderate,stoi,308,0.5584,0.5474,0.5687
+mapper_dtw_norm_layer18,dtw layer 18,moderate,pesq,308,1.1214,1.1068,1.1364
+mapper_dtw_norm_layer18,dtw layer 18,moderate,spk_sim_other,308,0.2121,0.1961,0.2282
+mapper_dtw_norm_layer18,dtw layer 18,moderate,f0_corr,305,0.3581,0.2971,0.4157
+mapper_dtw_norm_layer18,dtw layer 18,moderate,f0_rmse_st,305,5.923,5.595,6.2511
+mapper_dtw_norm_layer18,dtw layer 18,moderate,vuv_agree,308,0.8306,0.8112,0.8501
+mapper_dtw_norm_layer18,dtw layer 18,moderate,hnr_db,308,5.5125,4.9287,6.1048
+mapper_dtw_norm_layer18,dtw layer 18,severe,stoi_melwarp,308,0.5593,0.5487,0.5699
+mapper_dtw_norm_layer18,dtw layer 18,severe,pesq_melwarp,308,1.1253,1.1109,1.1406
+mapper_dtw_norm_layer18,dtw layer 18,severe,stoi,308,0.5306,0.5206,0.5405
+mapper_dtw_norm_layer18,dtw layer 18,severe,pesq,308,1.113,1.0997,1.1271
+mapper_dtw_norm_layer18,dtw layer 18,severe,spk_sim_other,308,0.2093,0.1935,0.2247
+mapper_dtw_norm_layer18,dtw layer 18,severe,f0_corr,307,0.3332,0.2729,0.3917
+mapper_dtw_norm_layer18,dtw layer 18,severe,f0_rmse_st,307,6.0663,5.6632,6.46
+mapper_dtw_norm_layer18,dtw layer 18,severe,vuv_agree,308,0.8293,0.8112,0.8473
+mapper_dtw_norm_layer18,dtw layer 18,severe,hnr_db,308,5.7174,5.1383,6.3187
+mapper_dtw_norm_layer24,dtw layer 24,mild,stoi_melwarp,308,0.5849,0.5744,0.5953
+mapper_dtw_norm_layer24,dtw layer 24,mild,pesq_melwarp,308,1.1095,1.0968,1.1226
+mapper_dtw_norm_layer24,dtw layer 24,mild,stoi,308,0.5647,0.5545,0.5747
+mapper_dtw_norm_layer24,dtw layer 24,mild,pesq,308,1.103,1.0914,1.115
+mapper_dtw_norm_layer24,dtw layer 24,mild,spk_sim_other,308,0.1458,0.1302,0.1615
+mapper_dtw_norm_layer24,dtw layer 24,mild,f0_corr,308,0.09,0.053,0.1269
+mapper_dtw_norm_layer24,dtw layer 24,mild,f0_rmse_st,308,10.0285,9.0915,10.9536
+mapper_dtw_norm_layer24,dtw layer 24,mild,vuv_agree,308,0.7782,0.7693,0.7874
+mapper_dtw_norm_layer24,dtw layer 24,mild,hnr_db,308,3.3206,3.1761,3.4652
+mapper_dtw_norm_layer24,dtw layer 24,moderate,stoi_melwarp,308,0.5638,0.5527,0.5746
+mapper_dtw_norm_layer24,dtw layer 24,moderate,pesq_melwarp,308,1.1116,1.0986,1.1253
+mapper_dtw_norm_layer24,dtw layer 24,moderate,stoi,308,0.5398,0.5284,0.5507
+mapper_dtw_norm_layer24,dtw layer 24,moderate,pesq,308,1.103,1.091,1.1156
+mapper_dtw_norm_layer24,dtw layer 24,moderate,spk_sim_other,308,0.1502,0.1337,0.1662
+mapper_dtw_norm_layer24,dtw layer 24,moderate,f0_corr,308,0.1499,0.1168,0.1849
+mapper_dtw_norm_layer24,dtw layer 24,moderate,f0_rmse_st,308,9.892,9.0242,10.7591
+mapper_dtw_norm_layer24,dtw layer 24,moderate,vuv_agree,308,0.7879,0.778,0.7984
+mapper_dtw_norm_layer24,dtw layer 24,moderate,hnr_db,308,3.6059,3.4588,3.7503
+mapper_dtw_norm_layer24,dtw layer 24,severe,stoi_melwarp,308,0.5427,0.5306,0.5544
+mapper_dtw_norm_layer24,dtw layer 24,severe,pesq_melwarp,308,1.1088,1.0953,1.1231
+mapper_dtw_norm_layer24,dtw layer 24,severe,stoi,308,0.5173,0.5068,0.5276
+mapper_dtw_norm_layer24,dtw layer 24,severe,pesq,308,1.1,1.0882,1.1126
+mapper_dtw_norm_layer24,dtw layer 24,severe,spk_sim_other,308,0.1567,0.1413,0.1715
+mapper_dtw_norm_layer24,dtw layer 24,severe,f0_corr,307,0.0911,0.0546,0.128
+mapper_dtw_norm_layer24,dtw layer 24,severe,f0_rmse_st,307,9.6384,8.7532,10.5016
+mapper_dtw_norm_layer24,dtw layer 24,severe,vuv_agree,308,0.8041,0.7943,0.8143
+mapper_dtw_norm_layer24,dtw layer 24,severe,hnr_db,308,4.0574,3.8515,4.2562
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,stoi_melwarp,308,0.5863,0.5713,0.6008
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,pesq_melwarp,308,1.1297,1.1145,1.1457
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,stoi,308,0.5588,0.5451,0.5718
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,pesq,308,1.118,1.1045,1.1322
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,spk_sim_other,308,0.2506,0.2348,0.2657
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,f0_corr,308,0.5195,0.4657,0.573
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,f0_rmse_st,308,4.6881,4.371,5.0036
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,vuv_agree,308,0.8664,0.8474,0.8844
+mapper_tempo_norm_layer03,tempo oracle layer 3,mild,hnr_db,308,7.9838,6.9852,8.9617
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,stoi_melwarp,308,0.6402,0.6268,0.653
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,pesq_melwarp,308,1.172,1.1533,1.1911
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,stoi,308,0.5865,0.5731,0.5994
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,pesq,308,1.1443,1.1286,1.1605
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,spk_sim_other,308,0.2579,0.241,0.2741
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,f0_corr,308,0.5222,0.4556,0.5847
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,f0_rmse_st,308,4.0549,3.6867,4.4368
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,vuv_agree,308,0.8771,0.8586,0.8952
+mapper_tempo_norm_layer03,tempo oracle layer 3,moderate,hnr_db,308,9.0397,7.9435,10.1477
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,stoi_melwarp,308,0.6493,0.636,0.6624
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,pesq_melwarp,308,1.1971,1.1762,1.2188
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,stoi,308,0.5894,0.5761,0.6023
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,pesq,308,1.1583,1.1426,1.1744
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,spk_sim_other,308,0.2593,0.2417,0.2762
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,f0_corr,308,0.5101,0.4413,0.577
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,f0_rmse_st,308,4.023,3.6186,4.4451
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,vuv_agree,308,0.8758,0.8571,0.8942
+mapper_tempo_norm_layer03,tempo oracle layer 3,severe,hnr_db,308,9.3272,8.0987,10.533
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,stoi_melwarp,308,0.5958,0.5815,0.6094
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,pesq_melwarp,308,1.1303,1.1152,1.1461
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,stoi,308,0.569,0.556,0.5813
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,pesq,308,1.1161,1.1029,1.1297
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,spk_sim_other,308,0.2286,0.2119,0.2452
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,f0_corr,308,0.4069,0.3376,0.4716
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,f0_rmse_st,308,5.3292,4.8884,5.7628
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,vuv_agree,308,0.8598,0.8411,0.8772
+mapper_tempo_norm_layer06,tempo oracle layer 6,mild,hnr_db,308,6.6413,6.0357,7.2309
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,stoi_melwarp,308,0.636,0.6243,0.6472
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,pesq_melwarp,308,1.1514,1.1332,1.1701
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,stoi,308,0.5876,0.5752,0.5997
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,pesq,308,1.1296,1.1143,1.1458
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,spk_sim_other,308,0.2438,0.2272,0.2601
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,f0_corr,307,0.4711,0.3963,0.5417
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,f0_rmse_st,307,4.2609,3.9388,4.6103
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,vuv_agree,308,0.8676,0.8469,0.8875
+mapper_tempo_norm_layer06,tempo oracle layer 6,moderate,hnr_db,308,7.4951,6.6753,8.3281
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,stoi_melwarp,308,0.6387,0.6253,0.6518
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,pesq_melwarp,308,1.156,1.1385,1.1743
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,stoi,308,0.5836,0.5705,0.5966
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,pesq,308,1.1297,1.1153,1.1446
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,spk_sim_other,308,0.2417,0.2244,0.2583
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,f0_corr,308,0.4538,0.3761,0.5302
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,f0_rmse_st,308,4.4074,4.0464,4.7869
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,vuv_agree,308,0.8637,0.8414,0.8848
+mapper_tempo_norm_layer06,tempo oracle layer 6,severe,hnr_db,308,7.7087,6.8188,8.5867
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,stoi_melwarp,308,0.5992,0.584,0.6137
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,pesq_melwarp,308,1.126,1.1126,1.1397
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,stoi,308,0.5713,0.5576,0.5843
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,pesq,308,1.1152,1.1031,1.1274
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,spk_sim_other,308,0.2236,0.207,0.2395
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,f0_corr,307,0.4152,0.3521,0.4743
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,f0_rmse_st,307,5.2096,4.8196,5.5962
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,vuv_agree,308,0.858,0.8427,0.8733
+mapper_tempo_norm_layer09,tempo oracle layer 9,mild,hnr_db,308,6.7364,6.2063,7.2793
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,stoi_melwarp,308,0.6324,0.6211,0.6434
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,pesq_melwarp,308,1.1463,1.131,1.1618
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,stoi,308,0.5838,0.5718,0.5952
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,pesq,308,1.1218,1.1088,1.1352
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,spk_sim_other,308,0.2393,0.2237,0.2548
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,f0_corr,308,0.4936,0.4208,0.5621
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,f0_rmse_st,308,4.1847,3.8727,4.5039
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,vuv_agree,308,0.8706,0.8507,0.89
+mapper_tempo_norm_layer09,tempo oracle layer 9,moderate,hnr_db,308,7.5445,6.7401,8.3514
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,stoi_melwarp,308,0.6299,0.6169,0.6428
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,pesq_melwarp,308,1.1419,1.1262,1.1575
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,stoi,308,0.5778,0.5655,0.5901
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,pesq,308,1.1213,1.108,1.1349
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,spk_sim_other,308,0.2424,0.2267,0.2574
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,f0_corr,307,0.4505,0.3822,0.5139
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,f0_rmse_st,307,4.5012,4.1707,4.8397
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,vuv_agree,308,0.8681,0.8472,0.8881
+mapper_tempo_norm_layer09,tempo oracle layer 9,severe,hnr_db,308,7.7124,6.806,8.5958
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,stoi_melwarp,308,0.5951,0.5819,0.6078
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,pesq_melwarp,308,1.1354,1.1195,1.1516
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,stoi,308,0.5666,0.5541,0.5784
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,pesq,308,1.1222,1.108,1.137
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,spk_sim_other,308,0.2102,0.1937,0.2259
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,f0_corr,308,0.2862,0.2145,0.3538
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,f0_rmse_st,308,6.0112,5.6209,6.4038
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,vuv_agree,308,0.8383,0.8183,0.8581
+mapper_tempo_norm_layer12,tempo oracle layer 12,mild,hnr_db,308,5.4333,4.8577,6.0119
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,stoi_melwarp,308,0.6195,0.6076,0.6311
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,pesq_melwarp,308,1.1414,1.1249,1.1587
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,stoi,308,0.5754,0.5638,0.5868
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,pesq,308,1.1242,1.1098,1.139
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,spk_sim_other,308,0.2198,0.2027,0.2362
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,f0_corr,306,0.3487,0.2753,0.4192
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,f0_rmse_st,306,5.1572,4.7849,5.5369
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,vuv_agree,308,0.845,0.823,0.8666
+mapper_tempo_norm_layer12,tempo oracle layer 12,moderate,hnr_db,308,6.025,5.3004,6.7418
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,stoi_melwarp,308,0.6148,0.6018,0.6278
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,pesq_melwarp,308,1.1369,1.1213,1.1533
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,stoi,308,0.567,0.5545,0.5793
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,pesq,308,1.1188,1.1053,1.133
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,spk_sim_other,308,0.215,0.1976,0.2318
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,f0_corr,308,0.3438,0.2721,0.4135
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,f0_rmse_st,308,5.4892,5.0301,5.9705
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,vuv_agree,308,0.8405,0.8185,0.862
+mapper_tempo_norm_layer12,tempo oracle layer 12,severe,hnr_db,308,6.0692,5.3371,6.7981
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,stoi_melwarp,308,0.5888,0.5757,0.6015
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,pesq_melwarp,308,1.1258,1.1107,1.1414
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,stoi,308,0.564,0.5522,0.5755
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,pesq,308,1.1163,1.1027,1.1305
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,spk_sim_other,308,0.1911,0.1749,0.207
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,f0_corr,307,0.3291,0.2802,0.376
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,f0_rmse_st,307,6.9383,6.4753,7.4076
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,vuv_agree,308,0.819,0.8021,0.8361
+mapper_tempo_norm_layer18,tempo oracle layer 18,mild,hnr_db,308,4.7929,4.3954,5.1894
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,stoi_melwarp,308,0.6085,0.5974,0.6191
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,pesq_melwarp,308,1.1297,1.1145,1.1459
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,stoi,308,0.5678,0.5563,0.5788
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,pesq,308,1.1158,1.1016,1.131
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,spk_sim_other,308,0.2007,0.1844,0.2169
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,f0_corr,307,0.3569,0.3069,0.404
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,f0_rmse_st,307,6.2902,5.918,6.6504
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,vuv_agree,308,0.8346,0.8161,0.8531
+mapper_tempo_norm_layer18,tempo oracle layer 18,moderate,hnr_db,308,5.2898,4.7902,5.802
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,stoi_melwarp,308,0.6065,0.595,0.618
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,pesq_melwarp,308,1.1257,1.111,1.1411
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,stoi,308,0.564,0.5528,0.5751
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,pesq,308,1.111,1.0979,1.125
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,spk_sim_other,308,0.1981,0.1834,0.2126
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,f0_corr,307,0.3241,0.2695,0.3793
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,f0_rmse_st,307,6.4417,6.0016,6.8925
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,vuv_agree,308,0.8369,0.8186,0.8555
+mapper_tempo_norm_layer18,tempo oracle layer 18,severe,hnr_db,308,5.5023,4.9851,6.0343
+copysynth_tempo,copysynth (distorted timeline),mild,stoi_melwarp,308,0.9351,0.9294,0.9401
+copysynth_tempo,copysynth (distorted timeline),mild,pesq_melwarp,308,2.8103,2.7209,2.9034
+copysynth_tempo,copysynth (distorted timeline),mild,stoi,308,0.7552,0.7469,0.7628
+copysynth_tempo,copysynth (distorted timeline),mild,pesq,308,1.5569,1.5154,1.6001
+copysynth_tempo,copysynth (distorted timeline),mild,spk_sim_other,308,0.5631,0.5394,0.5865
+copysynth_tempo,copysynth (distorted timeline),mild,f0_corr,308,0.8864,0.8606,0.9096
+copysynth_tempo,copysynth (distorted timeline),mild,f0_rmse_st,308,1.2055,1.0183,1.4061
+copysynth_tempo,copysynth (distorted timeline),mild,vuv_agree,308,0.9669,0.9601,0.9734
+copysynth_tempo,copysynth (distorted timeline),mild,hnr_db,308,13.154,12.3491,13.9207
+copysynth_tempo,copysynth (distorted timeline),moderate,stoi_melwarp,308,0.9348,0.9294,0.9397
+copysynth_tempo,copysynth (distorted timeline),moderate,pesq_melwarp,308,2.8121,2.7203,2.9046
+copysynth_tempo,copysynth (distorted timeline),moderate,stoi,308,0.7215,0.7108,0.7313
+copysynth_tempo,copysynth (distorted timeline),moderate,pesq,308,1.4585,1.4191,1.5003
+copysynth_tempo,copysynth (distorted timeline),moderate,spk_sim_other,308,0.5583,0.5345,0.5817
+copysynth_tempo,copysynth (distorted timeline),moderate,f0_corr,308,0.8896,0.8611,0.9146
+copysynth_tempo,copysynth (distorted timeline),moderate,f0_rmse_st,308,1.1711,0.9901,1.3669
+copysynth_tempo,copysynth (distorted timeline),moderate,vuv_agree,308,0.9668,0.9599,0.9733
+copysynth_tempo,copysynth (distorted timeline),moderate,hnr_db,308,13.1769,12.3775,13.9389
+copysynth_tempo,copysynth (distorted timeline),severe,stoi_melwarp,308,0.9345,0.929,0.9394
+copysynth_tempo,copysynth (distorted timeline),severe,pesq_melwarp,308,2.803,2.7076,2.8996
+copysynth_tempo,copysynth (distorted timeline),severe,stoi,308,0.7136,0.7039,0.7227
+copysynth_tempo,copysynth (distorted timeline),severe,pesq,308,1.4371,1.403,1.4734
+copysynth_tempo,copysynth (distorted timeline),severe,spk_sim_other,308,0.5558,0.5319,0.5796
+copysynth_tempo,copysynth (distorted timeline),severe,f0_corr,308,0.8942,0.8653,0.919
+copysynth_tempo,copysynth (distorted timeline),severe,f0_rmse_st,308,1.1511,0.9632,1.3605
+copysynth_tempo,copysynth (distorted timeline),severe,vuv_agree,308,0.9666,0.9597,0.9732
+copysynth_tempo,copysynth (distorted timeline),severe,hnr_db,308,13.1143,12.3159,13.8787
+copysynth_clean,copysynth (clean timeline),mild,stoi_melwarp,308,0.9417,0.9367,0.9463
+copysynth_clean,copysynth (clean timeline),mild,pesq_melwarp,308,2.9315,2.841,3.0249
+copysynth_clean,copysynth (clean timeline),mild,stoi,308,0.9417,0.9367,0.9463
+copysynth_clean,copysynth (clean timeline),mild,pesq,308,2.9315,2.841,3.0249
+copysynth_clean,copysynth (clean timeline),mild,spk_sim_other,308,0.5677,0.5443,0.5906
+copysynth_clean,copysynth (clean timeline),mild,f0_corr,308,0.8847,0.8532,0.9121
+copysynth_clean,copysynth (clean timeline),mild,f0_rmse_st,308,1.1624,0.966,1.3781
+copysynth_clean,copysynth (clean timeline),mild,vuv_agree,308,0.967,0.9596,0.9737
+copysynth_clean,copysynth (clean timeline),mild,hnr_db,308,12.8316,12.0009,13.6258
+copysynth_clean,copysynth (clean timeline),moderate,stoi_melwarp,308,0.9417,0.9367,0.9463
+copysynth_clean,copysynth (clean timeline),moderate,pesq_melwarp,308,2.9315,2.841,3.0249
+copysynth_clean,copysynth (clean timeline),moderate,stoi,308,0.9417,0.9367,0.9463
+copysynth_clean,copysynth (clean timeline),moderate,pesq,308,2.9315,2.841,3.0249
+copysynth_clean,copysynth (clean timeline),moderate,spk_sim_other,308,0.5677,0.5443,0.5906
+copysynth_clean,copysynth (clean timeline),moderate,f0_corr,308,0.8847,0.8532,0.9121
+copysynth_clean,copysynth (clean timeline),moderate,f0_rmse_st,308,1.1624,0.966,1.3781
+copysynth_clean,copysynth (clean timeline),moderate,vuv_agree,308,0.967,0.9596,0.9737
+copysynth_clean,copysynth (clean timeline),moderate,hnr_db,308,12.8316,12.0009,13.6258
+copysynth_clean,copysynth (clean timeline),severe,stoi_melwarp,308,0.9417,0.9367,0.9463
+copysynth_clean,copysynth (clean timeline),severe,pesq_melwarp,308,2.9315,2.841,3.0249
+copysynth_clean,copysynth (clean timeline),severe,stoi,308,0.9417,0.9367,0.9463
+copysynth_clean,copysynth (clean timeline),severe,pesq,308,2.9315,2.841,3.0249
+copysynth_clean,copysynth (clean timeline),severe,spk_sim_other,308,0.5677,0.5443,0.5906
+copysynth_clean,copysynth (clean timeline),severe,f0_corr,308,0.8847,0.8532,0.9121
+copysynth_clean,copysynth (clean timeline),severe,f0_rmse_st,308,1.1624,0.966,1.3781
+copysynth_clean,copysynth (clean timeline),severe,vuv_agree,308,0.967,0.9596,0.9737
+copysynth_clean,copysynth (clean timeline),severe,hnr_db,308,12.8316,12.0009,13.6258
