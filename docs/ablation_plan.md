@@ -499,5 +499,206 @@ the W2 and `tempo` ablation results on the same test set:
   replace a Stage 1 failure: a claim names the stage it holds for.
 - **Still open.** The layers to fine-tune (all six by default), the number of steps, the
   learning rate, the losses and the exact mel/waveform pairing are fixed in a further
-  amendment before any Stage 2 training. Stage 1 test results may be known by then; that
+  amendment before any Stage 2 training. *(Now Amendment 5, below.)* Stage 1 test results may be known by then; that
   amendment will say so, and any selection among layers or settings uses validation only.
+
+### Amendment 5 (2026-12-25 11:08 +0700, before any DTW test-set evaluation and before Stage 2 training): HiFi-GAN fine-tuning
+
+This fixes what Revision 1 left open for Stage 2.
+
+#### What was known when this was written
+
+- The six DTW runs finished. Their validation losses were read: 1.059, 1.095, 1.116, 1.151,
+  1.164 and 1.214 for layers 3, 6, 9, 12, 18 and 24.
+- No DTW output had been scored on test (no CER, STOI, F0 or speaker similarity).
+- **Disclosure.** The Kaggle trainer writes a `test_loss` (mel L1 on the test split) into its
+  logs. The value for layer 24 (1.209) was visible in a screenshot of a Kaggle log. It was not
+  used for any decision. The other five were not looked at.
+- The `tempo` and W2 test results were known, as listed in Amendment 4 and Revision 1.
+- The pairing below was tried on 60 train and 60 validation clips with the layer-9 mapper
+  (`scripts/diagnose_stage2_pairing.py`, `results/cv27_dtw_runs/pairing.csv`).
+
+#### Layer: one, chosen on validation CER
+
+This replaces the "all six by default" of Revision 1.
+
+1. Run all six Stage 1 systems (mapper + UNIVERSAL_V1) on the 305 **severe validation** clips.
+2. Score the native output with the pinned Whisper setup. CER is Σ edits / Σ reference
+   characters over all clips.
+3. Every layer within 0.02 CER of the lowest is a candidate. Take the candidate with the
+   highest mean `spk_sim_other` on the same clips. An exact tie goes to the lower layer.
+
+- CER is used because it is the success criterion. No validation CER had been computed when
+  this was written, whereas the ranking by validation loss was already known.
+- One layer means one confirmatory test and one Stage 2 system. The layer comparison (H3, H4)
+  stays in Stage 1.
+- **The rule is binding.** Stage 1 test results will be known before the layer is chosen. The
+  layer is the one this rule gives, even if the test results point to another. Stage 2 is run
+  whether Stage 1 passes H5 or not.
+- The result is recorded below ("Outcome") before Stage 2 training.
+
+#### Vocoder input for training: out-of-fold mapper mels
+
+A mapper does much better on clips it was trained on: mel L1 0.69 on train against 1.14 on
+validation (layer 9, 60 clips each). A vocoder fine-tuned on in-sample mels would learn from
+inputs cleaner than any it will meet. So every training mel comes from a mapper that never
+saw the speaker. This replaces "the same frozen mapper" of Revision 1 for the training
+inputs only.
+
+- **Folds.** The 379 train speakers are split into 5 speaker-disjoint folds
+  (`data/manifests/cv27_th_train_folds.csv`, seed 42; 466-488 clips, 75-76 speakers each).
+- **Fold mappers.** For the chosen layer, 5 mappers are trained, each on the other four folds,
+  with the Stage 1 configuration, targets and seed. Input normalisation uses that fold's
+  training clips only.
+- **Length.** Exactly E epochs, E being the `best_epoch` of the full run of that layer. The
+  last epoch is used; no validation loss is computed or used for selection.
+- **Learning rate.** The full run lowered its learning rate when the validation loss
+  stopped improving. The fold runs have no validation loss, so they replay the full run's
+  schedule: 1e-3, then 1e-4 from the epoch listed here.
+
+  | layer | 3 | 6 | 9 | 12 | 18 | 24 |
+  |---|---|---|---|---|---|---|
+  | E (epochs) | 31 | 20 | 24 | 9 | 18 | 12 |
+  | 1e-4 from epoch | 29 | 15 | 24 | – | 16 | 12 |
+
+  E and the schedule come from the full run's validation loss, so validation enters
+  indirectly, through these two numbers.
+- **Use.** Each fold mapper predicts mels for its held-out speakers only, which gives one
+  out-of-fold mel per train clip (2,383).
+- **Validation and test mels come from the original full-train mapper**, the Stage 1 system.
+  The fold mappers are used for nothing else.
+- **Check, reported whatever it shows.** Mel L1 on the distorted timeline against the DTW
+  target for the chosen layer: full mapper on train (in-sample), out-of-fold on train, full
+  mapper on validation, over all clips. The layer-9 figures above (0.69 and 1.14) are shown
+  next to it. The gap counts as closed if the out-of-fold value is nearer to validation than
+  to in-sample train. This is descriptive and stops nothing.
+
+#### Pairing for training: un-warp the mel, keep the real waveform
+
+| option | vocoder input | target waveform | decision |
+|---|---|---|---|
+| **(a)** | mapper mel un-warped to the clean timeline | untouched clean recording | **used** |
+| (b) | mapper mel as predicted | clean recording warped to the distorted timeline | rejected |
+
+- **Procedure.** The DTW map of the clip (`w2v06`, audio only, the same map as its training
+  target) is inverted: clean frame *i* reads the mapper mel at the interpolated distorted
+  position. The target is the clean clip resampled to 22.05 kHz. Neither `tempo_segments`
+  nor any other distortion parameter is read.
+- **Why not (b).** The target would carry time-stretching artefacts and the vocoder would
+  learn to reproduce them. The existing control that stretches clean speech and stretches it
+  back (`pv_roundtrip`) scores only STOI 0.721 and PESQ 1.42 at severe.
+- **Evidence for (a), validation clips.**
+  - Interpolating forth and back costs 0.05 mel L1, against a mapper error of 1.14.
+  - 89% of 64-frame speech windows are within 1 frame of the clean clip and 94% within 2;
+    4% are off by 5 or more. All clips are kept, with no filtering.
+
+#### No un-warping at inference
+
+- At validation and test, the system is: distorted audio → wav2vec2 → mapper → vocoder. The
+  vocoder gets the mapper mel as predicted, on the distorted timeline. No DTW runs and no
+  clean audio is read. `tests/test_inference_path.py` checks this on the inference code.
+- Un-warping exists only to build training pairs, with **one exception in model selection**:
+  the validation mel L1 that picks the checkpoint needs a time-aligned clean waveform, so
+  it uses un-warped validation mels.
+- **Scoring is separate from inference.** STOI, PESQ and F0 need the output on the clean
+  timeline. As since W2, the evaluator makes a second, scoring-only copy of each output by
+  un-warping its mel with `tempo_segments` and vocoding it (`*_melwarp`). That copy is
+  measurement only. CER and `spk_sim_other` are taken from the native output.
+- **Remaining mismatch.** The vocoder trains on un-warped mels and runs on native ones. Mean
+  frame-to-frame change differs by 3% (0.183 native, 0.189 un-warped, validation).
+
+#### Training
+
+| item | value |
+|---|---|
+| data | out-of-fold mapper mels for the 2,383 severe train clips |
+| start | UNIVERSAL_V1, step 2,500,000: generator `g_02500000` and discriminators `do_02500000` (weights only, new optimisers) |
+| steps | 10,000 generator updates, batch 16, 8,192-sample segments (32 frames), random crops; about 67 epochs |
+| optimiser | AdamW, betas (0.8, 0.99); generator lr 1e-4, discriminators 2e-4; both × 0.999 per epoch |
+| losses | HiFi-GAN's: least-squares adversarial (1) + feature matching (2) + mel L1 (45), all at full weight from step 1 |
+| mel L1 band | 0-8 kHz. The clips are 16 kHz recordings, so the bands above 8 kHz hold no target |
+| precision, seed | float32, seed 42 |
+
+- **Discriminators.** The official HiFi-GAN release provides `do_02500000` (916 MB, in the
+  UNIVERSAL_V1 folder linked from its README). It is therefore used, and there is no warm-up.
+  Its checksum is recorded when it is downloaded. If it cannot be obtained or does not load
+  exactly into the MPD and MSD, training does not start and this amendment is revised first.
+- One configuration, no search. A non-finite loss stops the run and is reported.
+- **Checkpoint selection.** Every 1,000 steps, and at step 0, the vocoder runs on the full
+  un-warped mels of the 305 severe validation clips. The checkpoint with the lowest mean mel
+  L1 (0-8 kHz) against the clean waveform is used.
+- **If step 0 wins**, fine-tuning did not help. There is then no Stage 2 system; this is
+  reported as a null result and H5-S2 as not supported.
+
+**Cost on one Kaggle T4.**
+
+| part | basis | layer 3 | 6 | 9 | 12 | 18 | 24 |
+|---|---|---|---|---|---|---|---|
+| 5 fold mappers | measured: 97 s per full epoch, × 0.8 | 3.3 h | 2.2 h | 2.6 h | 1.0 h | 1.9 h | 1.3 h |
+| embeddings, mels, DTW maps | rough | 0.5 h | 0.5 h | 0.5 h | 0.5 h | 0.5 h | 0.5 h |
+| HiFi-GAN, 10,000 steps + validation | **assumed** 1 s per step, not measured | 3-4 h | 3-4 h | 3-4 h | 3-4 h | 3-4 h | 3-4 h |
+| total | | 7-8 h | 6-7 h | 6-7 h | 4.5-5.5 h | 5.5-6.5 h | 5-6 h |
+
+A SMOKE run measures the step time first. If the projected total exceeds 11 h, the fold
+mappers and the vocoder run in two sessions; the settings do not change.
+
+#### Tests
+
+Both comparisons of the Stage 2 system are reported, on the 308 severe test clips, paired by
+clip and averaged per speaker (48), with two-sided Wilcoxon signed-rank and the
+speaker-clustered bootstrap CI of Amendment 4.
+
+| comparison | metric | role |
+|---|---|---|
+| **Stage 2 − distorted floor** (H5-S2) | CER | **the success criterion**; the only test in its family, α = 0.05 |
+| Stage 2 − distorted floor | `spk_sim_other` | secondary, one test |
+| **Stage 2 − Stage 1, same layer** | CER, `spk_sim_other` | secondary: effect of fine-tuning, Holm over the 2 tests |
+| Stage 2 − Stage 1, same layer | all other metrics | descriptive |
+
+- Better than Stage 1 but not better than the floor is **not** success.
+- Revision 1 made the Stage 2 − Stage 1 difference descriptive only; it now has a test for
+  these two metrics.
+- **Stage 1 identity against the floor (secondary; Amendment 4 has no such test).**
+  `spk_sim_other` of the output minus that of the distorted input at severe: six tests, one
+  per layer, Holm within the family.
+- None of the secondary tests can establish or rescue H3, H4, H5 or H5-S2.
+- The severe floor (0.206) and the `tempo` scores (0.259, 0.242 and 0.242 for layers 3, 6
+  and 9) were known, so the identity tests are not blind.
+- The distorted input carries noise and reverb, which lower ECAPA scores by themselves. A
+  score above the floor may therefore reflect cleaner audio, not a better-kept voice.
+- Mild and moderate stay secondary. The seed-43 rule of Amendment 4 applies.
+
+#### Control: clean mels
+
+UNIVERSAL_V1 and the fine-tuned vocoder both run on the clean mels of the 308 test clips
+(`copysynth_clean`). The fine-tuned vocoder counts as **degraded** if any of these holds:
+
+| metric | degraded if |
+|---|---|
+| STOI | falls by more than 0.02 (now 0.942) |
+| PESQ | falls by more than 0.2 (now 2.93) |
+| `spk_sim_same` | falls by more than 0.02 |
+| CER | rises by more than 0.02 |
+
+The margins are judgement calls fixed in advance. A degraded vocoder does not cancel H5-S2,
+but the claim must then say the vocoder is specialised to this mapper's outputs. The same
+comparison on validation is reported and changes nothing.
+
+#### Limits
+
+- The fold mappers see 80% of the clips and make 20% fewer updates in the same number of
+  epochs. Their mels may be somewhat worse than those of the full mapper on unseen speakers.
+- Validation now serves four choices: the DTW feature, `best.pt` (and through it E and the
+  learning-rate schedule), the Stage 2 layer and the Stage 2 checkpoint. Validation scores
+  are therefore optimistic and support no claim.
+- One seed and one layer. Stage 2 says nothing about the other five layers.
+
+#### Artefacts
+
+`cv27_layer<NN>_dtw_fold<K>/` (fold mappers), `<data root>/mel_cache/stage2/` (out-of-fold
+and un-warped mels), `cv27_layer<NN>_dtw_ftvoc/` (run), `mapper_dtw_norm_layer<NN>_ftvoc/`
+and `copysynth_clean_ftvoc/` (evaluation).
+
+#### Outcome of the layer choice
+
+*(to be filled in before Stage 2 training)*
