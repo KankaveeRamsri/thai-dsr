@@ -23,6 +23,10 @@ interrupted run loses at most one batch. A transcript with a different
 fingerprint stops the run; delete the file or use --overwrite. CER / WER are
 always recomputed from the stored transcripts.
 
+--severities limits a run to some severities (e.g. severe first). A later run with
+the others adds to the same files; a system is skipped once asr_metrics.csv holds
+every requested row.
+
 Writes <eval-dir>/<system>/asr_metrics.csv (one row per clip x severity:
 hypothesis, normalised texts, cer, wer, edit counts, reference lengths) and
 asr_run_info.json. For clean it also writes a minimal per_utterance.csv, so
@@ -94,6 +98,16 @@ def load_transcripts(path, expected):
     return done
 
 
+def already_scored(path, items):
+    """True if asr_metrics.csv holds every requested (clip, severity); severity None is the clean clip."""
+    if not path.exists():
+        return False
+    done = pd.read_csv(path, usecols=["utterance_id", "severity"])
+    if items[0][1] is None:
+        return {clip for clip, _, _ in items} <= set(done["utterance_id"])
+    return {(clip, severity) for clip, severity, _ in items} <= set(zip(done["utterance_id"], done["severity"]))
+
+
 def get_device(name):
     if name:
         return torch.device(name)
@@ -113,6 +127,7 @@ def main():
                         help="where <system>/audio/ lives (default: <data root>/eval/test_full)")
     parser.add_argument("--eval-dir", type=Path, default=None, help="output (default: <data root>/eval/test_full)")
     parser.add_argument("--limit", type=int, default=0, help="N random test clips (seed 42): sanity check")
+    parser.add_argument("--severities", nargs="+", choices=SEVERITIES, default=SEVERITIES)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--device", default="cpu", help="pinned: cpu (see src/evaluation/asr.py)")
     parser.add_argument("--dtype", choices=("float32", "float16"), default="float32",
@@ -128,8 +143,8 @@ def main():
     if args.limit:
         clips = sorted(random.Random(42).sample(clips, args.limit))
     rows = manifest[manifest["utterance_id"].isin(set(clips))].sort_values(["severity", "utterance_id"])
-    rows = rows[rows["severity"].isin(SEVERITIES)].reset_index(drop=True)
-    assert len(rows) == 3 * len(clips), (len(rows), len(clips))
+    rows = rows[rows["severity"].isin(args.severities)].reset_index(drop=True)
+    assert len(rows) == len(set(args.severities)) * len(clips), (len(rows), len(clips))
     speaker_of = dict(pd.read_csv(args.speakers, usecols=["clip_id", "client_id"]).values)
     reference = dict(zip(rows["utterance_id"], rows["transcript"]))
 
@@ -144,9 +159,6 @@ def main():
         store = out / "asr_transcripts.jsonl"
         if args.overwrite:
             store.unlink(missing_ok=True)
-        elif (out / "asr_metrics.csv").exists():
-            print(f"{system}: {out / 'asr_metrics.csv'} exists, skipped (--overwrite to redo)")
-            continue
         if system == "clean":
             items = [(clip, None, rows.loc[rows["utterance_id"] == clip, "clean_path"].iloc[0]) for clip in clips]
         elif system == "distorted":
@@ -154,6 +166,9 @@ def main():
         else:
             items = [(u, s, audio_dir / system / "audio" / f"{u}_{s}.wav")
                      for u, s in zip(rows["utterance_id"], rows["severity"])]
+        if not args.overwrite and already_scored(out / "asr_metrics.csv", items):
+            print(f"{system}: {out / 'asr_metrics.csv'} already has these rows, skipped (--overwrite to redo)")
+            continue
         missing = [str(p) for _, _, p in items if not Path(p).exists()]
         if missing:
             raise SystemExit(f"{system}: {len(missing)} audio file(s) missing, e.g. {missing[0]}")
@@ -185,13 +200,16 @@ def main():
                     print(f"  {system}: {len(items) - len(todo) + done}/{len(items)} {time.time() - start:.0f}s "
                           f"({rate:.2f} s/clip, ~{rate * (len(todo) - done) / 60:.0f} min left for {system})",
                           flush=True)
+        requested = {(clip, severity) for clip, severity, _ in items}
+        earlier = [(clip, severity, record["audio"]) for (clip, severity), record in stored.items()
+                   if (clip, severity) not in requested and clip in speaker_of and clip in reference]
         results = []
-        for clip, severity, path in items:
+        for clip, severity, path in items + earlier:
             text = stored[(clip, severity)]["hypothesis"]
             results.append({"utterance_id": clip, "severity": severity, "client_id": speaker_of[clip],
                             "audio": str(path), "hypothesis": text, "reference": reference[clip],
                             **error_rates(reference[clip], text)})
-        df = pd.DataFrame(results)
+        df = pd.DataFrame(results).sort_values(["severity", "utterance_id"], ignore_index=True)
         if system == "clean":  # same transcript for every severity, so the table lines up with the others
             df = pd.concat([df.assign(severity=s) for s in SEVERITIES], ignore_index=True)
             df = df.sort_values(["severity", "utterance_id"]).reset_index(drop=True)
