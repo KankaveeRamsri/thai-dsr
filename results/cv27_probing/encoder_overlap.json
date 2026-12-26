@@ -1,0 +1,24 @@
+{
+  "encoder": "airesearch/wav2vec2-large-xlsr-53-th",
+  "commit": "2205f8bdc8ad8f74e2a4968abe1e77f37dc43c83",
+  "files": {
+    "train_cleaned.tsv": {
+      "url": "https://raw.githubusercontent.com/vistec-AI/wav2vec2-large-xlsr-53-th/2205f8bdc8ad8f74e2a4968abe1e77f37dc43c83/notebooks/artifacts/train_cleaned.tsv",
+      "bytes": 10908471,
+      "rows": 86586,
+      "sha256": "57687b5147782073179009ded92ec9dc9f38bc1181fd64ecaa30963d63d29446"
+    },
+    "dev_cleaned.tsv": {
+      "url": "https://raw.githubusercontent.com/vistec-AI/wav2vec2-large-xlsr-53-th/2205f8bdc8ad8f74e2a4968abe1e77f37dc43c83/notebooks/artifacts/dev_cleaned.tsv",
+      "bytes": 335713,
+      "rows": 3027,
+      "sha256": "b45eeea3b9bc6a6d727787b0bda3ef8f16f5e2b81cff8662549e674cb07a9256"
+    },
+    "test_cleaned.tsv": {
+      "url": "https://raw.githubusercontent.com/vistec-AI/wav2vec2-large-xlsr-53-th/2205f8bdc8ad8f74e2a4968abe1e77f37dc43c83/notebooks/artifacts/test_cleaned.tsv",
+      "bytes": 294873,
+      "rows": 2502,
+      "sha256": "936980381efe326bf079d8fcdc1de75bd18e81082c26666e76decb34412f82d8"
+    }
+  }
+}

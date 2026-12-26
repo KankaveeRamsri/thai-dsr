@@ -58,7 +58,7 @@ def main():
                       fontsize=10, ha="left" if dx > 0 else "right")
     handles = [plt.Line2D([], [], color=c, marker=m, linestyle="none", markersize=8, label=text)
                for c, m, text in STYLE.values()]
-    fig.suptitle("No DTW layer has a lower CER than the distorted input; shallow layers keep more of the speaker",
+    fig.suptitle("No DTW layer has a lower CER than the distorted input; shallow layers have higher spk_sim_other",
                  x=0.01, y=0.985, ha="left", fontsize=13, color=INK, fontweight="bold")
     fig.text(0.01, 0.925, "Severe test set, 308 clips, 48 speakers, Stage 1. Bars: 95% speaker-clustered bootstrap CI. "
              "Better is up and to the left.", fontsize=10, color=MUTED)
