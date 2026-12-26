@@ -701,4 +701,84 @@ and `copysynth_clean_ftvoc/` (evaluation).
 
 #### Outcome of the layer choice
 
-*(to be filled in before Stage 2 training)*
+*(filled in 2026-12-26 09:59 +0700, before Stage 2 training)* The registered rule gives **layer 18**
+(305 severe validation clips, `results/cv27_dtw_runs/stage2_layer_selection.csv`):
+
+| layer | 3 | 6 | 9 | 12 | **18** | 24 |
+|---|---|---|---|---|---|---|
+| CER | 0.679 | 0.661 | 0.662 | 0.700 | **0.638** | 0.710 |
+| `spk_sim_other` | 0.259 | 0.229 | 0.219 | 0.172 | **0.189** | 0.138 |
+
+Candidates need a CER of at most 0.658, so layer 18 is the only one and the speaker-similarity
+step was not needed. Layers 6 and 9 missed the margin by 0.003 and 0.004.
+
+### Amendment 6 (2026-12-26 09:59 +0700, after the Stage 1 severe test results and before any Stage 2 training): an exploratory Stage 2 run on layer 3
+
+**Layer 18 stays the only confirmatory Stage 2 run.** Its rule, configuration, tests and success
+criterion (H5-S2) are those of Amendment 5, unchanged. This amendment adds a second,
+**exploratory** run on layer 3.
+
+#### What was known when this was written
+
+This run was added **after seeing the Stage 1 test results**, and because of them:
+
+- Severe test, Stage 1 (`results/cv27_dtw_runs/severe_results.md`):
+
+  | system | CER | `spk_sim_other` |
+  |---|---|---|
+  | distorted floor | 0.656 | 0.206 |
+  | layer 3 | 0.689 | **0.273**, the highest of the six |
+  | layer 18 | 0.686 | 0.209 |
+
+- H3 was supported for all four pairs, H4 for none and H5 for no layer.
+- Layer 3 was above the floor on `spk_sim_other` (+0.066). For layer 18 no difference from the
+  floor was shown.
+- The mild and moderate results were known for all non-ASR metrics, and for layer 3 also the CER.
+- On validation, layer 3 fails the registered rule: its CER is 0.041 above layer 18's.
+
+#### Why
+
+Identity. Layer 18 was chosen on CER and starts from a mapper that keeps no more of the speaker
+than the distorted input does. Layer 3 keeps the most, at a test CER close to layer 18's.
+The question is what fine-tuning does to a system that starts with more speaker identity.
+
+#### Configuration
+
+The same as for layer 18 in every item of Amendment 5: folds, targets, un-warping, vocoder start,
+steps, optimiser, losses, seed, validation clips and checkpoint rule. Only the two numbers that
+Amendment 5 already lists per layer differ:
+
+| | layer 18 | layer 3 |
+|---|---|---|
+| role | confirmatory | exploratory |
+| E (epochs of the fold mappers) | 18 | 31 |
+| learning rate 1e-4 from epoch | 16 | 29 |
+
+#### Rules for the exploratory run
+
+- It cannot establish or rescue H5-S2 or any other hypothesis, whatever its CER. A good result is
+  a hypothesis for new data.
+- It has the comparisons, metrics and clean-mel control of Amendment 5, with uncorrected
+  p-values, and is labelled "exploratory, added after the Stage 1 test results" wherever it
+  is reported.
+- Layer 3 against layer 18 in Stage 2 is descriptive only.
+- It does not enter the Holm family or the wording of the layer-18 result.
+- Layer 18 runs first and layer 3 in a separate session. Layer 3 is run and reported whatever
+  layer 18 gives. No setting is changed between the two.
+- No further layer is added to Stage 2.
+
+#### Implementation details left open by Amendment 5 (both runs)
+
+- An epoch of vocoder training is one shuffled pass over the 2,383 clips, last incomplete batch
+  dropped: 148 updates. Every clip is longer than one segment, so nothing is padded.
+- The mels are clamped to the range used at inference (`MEL_CLAMP_MIN`, `MEL_CLAMP_MAX`) before
+  they enter the vocoder, in training and in validation.
+- Data order and crops depend only on the seed, epoch and clip, so a run split over two sessions
+  sees the same batches as an uninterrupted one.
+- The DTW maps are recomputed on Kaggle with the code that made the targets. Each map must
+  reproduce its cached target: a mean absolute mel difference above 0.05 on more than 1% of the
+  clips stops the run.
+- E and the learning-rate epoch are read from the full run's checkpoint and must equal the table.
+- SMOKE mode uses a few clips and steps to measure seconds per step and project the total time.
+  Its models are discarded and support no decision about the settings.
+
