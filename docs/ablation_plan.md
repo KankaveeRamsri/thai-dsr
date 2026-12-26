@@ -783,7 +783,7 @@ Amendment 5 already lists per layer differ:
   Its models are discarded and support no decision about the settings.
 
 
-### Amendment 7 (2026-12-26 10:58 +0700, after the Stage 1 severe test results and before any baseline output): signal-processing baseline
+### Amendment 7 (2026-12-26 10:56 +0700, after the Stage 1 severe test results and before any baseline output): signal-processing baseline
 
 The full plan is `docs/sp_baseline_plan.md`. It asks whether the layer-3 `spk_sim_other` gain is larger than
 what noise reduction, dereverberation and time-stretch give from the distorted audio alone. It was

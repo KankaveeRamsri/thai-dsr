@@ -14,3 +14,7 @@ sounddevice>=0.4.6
 datasets==2.21.0
 tqdm>=4.66.0
 pythainlp==5.4.0        # Thai word tokenizer (newmm) for the ASR WER; pinned
+noisereduce==3.0.3      # signal-processing baseline (docs/sp_baseline_plan.md); pinned
+nara_wpe==0.0.11        # same: WPE dereverberation; pinned
+bottleneck==1.5.0       # needed by nara_wpe; pinned
+click==8.1.8            # needed by nara_wpe; pinned
