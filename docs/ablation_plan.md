@@ -712,6 +712,12 @@ and `copysynth_clean_ftvoc/` (evaluation).
 Candidates need a CER of at most 0.658, so layer 18 is the only one and the speaker-similarity
 step was not needed. Layers 6 and 9 missed the margin by 0.003 and 0.004.
 
+#### Outcome of the vocoder training
+
+*(filled in 2026-12-26 23:06 +0700)* Layer 18 completed 10,000 steps. **Step 0 won**: validation mel L1 1.1895, against 1.2251 at
+step 10,000. As registered above, there is no Stage 2 system, this is a null result and **H5-S2 is not supported**. No test run was made.
+Selection used mel L1 only, so this says nothing about perceived intelligibility. Details: `results/cv27_stage2/stage2_results.md`.
+
 ### Amendment 6 (2026-12-26 09:59 +0700, after the Stage 1 severe test results and before any Stage 2 training): an exploratory Stage 2 run on layer 3
 
 **Layer 18 stays the only confirmatory Stage 2 run.** Its rule, configuration, tests and success
@@ -861,3 +867,13 @@ speaker-unseen subset; the correct number is 7, and it was corrected here. Nothi
 
 The plan is `docs/fusion_plan.md`, approved 2026-12-26 with no change to the go rule. One mapper reads layers 3 and 18 of the distorted audio, with two size controls (each layer
 duplicated). Go/no-go on validation, then at most one run on a test set that was already used. No earlier hypothesis, test or decision changes.
+
+### Deviation, Amendment 12 (2026-12-26 23:06 +0700, after the layer 18 Stage 2 null result, before any fusion training): layer 3 Stage 2 is not run
+
+Amendment 6 says that layer 3 "is run and reported whatever layer 18 gives". **It will not be run.**
+
+- **When and why.** Decided after seeing the layer 18 null result, to keep the Kaggle GPU quota for the fusion mappers (Amendment 11).
+  The decision is therefore not independent of that result.
+- **Consequence.** The question of Amendment 6, what fine-tuning does to a system that starts with more speaker identity, stays open.
+  The layer 18 result must not be extended to layer 3.
+- The run was exploratory and could not support any hypothesis, so no registered hypothesis, test or decision changes.

@@ -129,7 +129,7 @@ Point estimates, fixed now. **Go only if all hold:**
 - The existing dataset `thai-dsr-cv27-dtw` has everything; no new upload. About 5 GB of embeddings go to Kaggle's scratch disk.
 - The notebook trains F first, then D3, then D18. Test embeddings are not extracted and the trainer's test pass is switched off, so no `test_loss` exists.
   The 12-clip extraction check of Stage 1 stays; it compares features and gives no score.
-- Stage 2 (about 7.5 h and 8.8 h) has priority for the Kaggle quota.
+- Stage 2 no longer competes for the Kaggle quota: layer 18 is finished and layer 3 will not be run (`docs/ablation_plan.md`, Amendment 12).
 
 ## Before the full run
 
