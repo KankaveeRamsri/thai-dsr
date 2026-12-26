@@ -109,6 +109,9 @@ def main():
         lines += [f"| {r.comparison} | {summarize.fmt(r.diff, r.ci_low, r.ci_high)} | {r.p_holm:.2g} |"
                   + (f" **{r.decision}** |" if test else "") for r in part.itertuples()]
     if test:
+        lines += ["", "## Layer 3 minus SP2-voc (descriptive, no decision)", "", "| metric | diff [95% CI] |", "|---|---|"]
+        lines += [f"| {m} | {summarize.fmt(*paired(frames['L3'], frames['SP2-voc'], m, args.n_boot)[:3])} |"
+                  for m in ("spk_sim_other", "spk_margin")]
         lines += ["", f"**Allowed wording:** layer 3 gives {wording(tests)}."]
     (tests if test else tests.drop(columns="decision")).to_csv(out / f"{args.split}_tests.csv", index=False, float_format="%.6g")
     (out / f"{args.split}_results.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

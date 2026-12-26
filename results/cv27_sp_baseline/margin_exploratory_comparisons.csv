@@ -1,0 +1,11 @@
+set,comparison,metric,diff,ci_low,ci_high,p,p_holm
+"H3 pairs, shallow minus deep",L3 - L18,spk_margin,0.0493315,0.0400537,0.0588154,9.9476e-14,2.98428e-13
+"H3 pairs, shallow minus deep",L3 - L24,spk_margin,0.0759182,0.062104,0.0905031,7.10543e-14,2.84217e-13
+"H3 pairs, shallow minus deep",L6 - L18,spk_margin,0.0287943,0.0226899,0.0351683,1.68754e-11,1.68754e-11
+"H3 pairs, shallow minus deep",L6 - L24,spk_margin,0.055381,0.0446671,0.0669036,1.77636e-13,3.55271e-13
+layer minus floor,L3 - floor,spk_margin,0.0121876,-0.00362729,0.028759,0.192794,0.385587
+layer minus floor,L6 - floor,spk_margin,-0.00834956,-0.0239368,0.00764644,0.345949,0.385587
+layer minus floor,L9 - floor,spk_margin,-0.015372,-0.0292783,-0.00118357,0.0593813,0.178144
+layer minus floor,L12 - floor,spk_margin,-0.0441736,-0.0577982,-0.0306279,2.08129e-07,1.04065e-06
+layer minus floor,L18 - floor,spk_margin,-0.0371439,-0.0513861,-0.0225843,2.88055e-05,0.000115222
+layer minus floor,L24 - floor,spk_margin,-0.0637306,-0.0786957,-0.0490637,1.25165e-09,7.5099e-09

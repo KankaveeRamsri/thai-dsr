@@ -1,0 +1,11 @@
+family,comparison,metric,diff,ci_low,ci_high,p,p_holm,decision
+B1,L3 - SP1,spk_sim_other,0.0569453,0.0374622,0.0769671,1.73832e-06,3.47664e-06,supported
+B1,L3 - SP2,spk_sim_other,0.0544608,0.035046,0.0746663,2.91921e-06,3.47664e-06,supported
+B1,L3 - SP3,spk_sim_other,0.0717649,0.0524948,0.0916198,1.9121e-09,5.7363e-09,supported
+B2,SP1 - floor,spk_sim_other,0.0092181,0.00296745,0.0155045,0.00405445,0.00810891,undetermined (seed 43)
+B2,SP2 - floor,spk_sim_other,0.0117026,0.00525755,0.0182568,0.000970548,0.00291164,undetermined (seed 43)
+B2,SP3 - floor,spk_sim_other,-0.00560148,-0.012196,0.000919381,0.182419,0.182419,no difference shown
+B3,L3 - floor,spk_margin,0.0121876,-0.00362729,0.028759,0.192794,0.358106,not supported
+B3,L3 - SP1,spk_margin,0.017775,0.000295655,0.0360767,0.118442,0.355327,not supported
+B3,L3 - SP2,spk_margin,0.0165709,-0.00100462,0.034884,0.179053,0.358106,not supported
+B3,L3 - SP3,spk_margin,0.029202,0.0121904,0.0473785,0.00449955,0.0179982,supported
