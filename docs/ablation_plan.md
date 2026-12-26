@@ -815,3 +815,29 @@ designed after that gain was known.
 The probes announced in "Explaining the layers" (Amendment 4) are specified in `docs/probing_plan.md`: linear probes for
 speaker, F0 and content on the six layers, clean and severe input, fitted on train and reported on validation.
 They are descriptive. No earlier hypothesis, test or decision changes, and the test set is not used.
+
+### Amendment 10 (2026-12-26 15:59 +0700, after all Stage 1 severe results and the overlap count, before any score on the unseen subset): test clips the encoder has not seen
+
+The frozen encoder was fine-tuned on the Common Voice 7.0 training list of vistec-AI. Of the 308 test clips, 215 are in that
+list. This sensitivity analysis repeats the severe Stage 1 comparisons on the other **93 clips (31 speakers)**. No new inference:
+same outputs, same CER, `spk_sim_other` and `spk_margin` values. `scripts/unseen_sensitivity.py`.
+
+- **Unseen** means that the clip id is not in the encoder's training list. Of the 93 clips, 53 have a sentence and 57 a speaker that
+  the list contains through other clips. Two stricter subsets are shown as estimates without tests: sentence also unseen
+  (40 clips), speaker also unseen (36 clips, 13 speakers). Only 13 clips from 6 speakers are unseen in every sense, too few to report.
+- **Comparisons:** H3, H4, H5 and identity as in `scripts/dtw_severe_tests.py`, and the two exploratory `spk_margin` sets of
+  Amendment 8. Same tests, with Holm inside each family.
+- **Also:** the effect on seen clips minus the effect on unseen clips, with a 95% CI from resampling all 48 speakers. This is the direct check
+  that the overlap matters. It is uncorrected.
+- **Reading, fixed here.** Significant means Holm p < 0.05.
+
+  | full set | unseen clips | reading |
+  |---|---|---|
+  | same significance, and same sign if significant | | unchanged |
+  | significant | not significant, same sign | weaker evidence (fewer clips) |
+  | significant | opposite sign | **changed** |
+  | not significant | significant | **changed** |
+
+- With 30% of the clips, a lost p-value is expected and is not evidence that the overlap caused the result. "Unchanged" for a
+  non-significant comparison is weak evidence too.
+- The registered decisions stay those of the full set. This analysis cannot establish or rescue a hypothesis.

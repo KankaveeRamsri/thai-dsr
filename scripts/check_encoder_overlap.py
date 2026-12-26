@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Which of our train and validation clips did the frozen encoder see when it was fine-tuned?
+"""Which of our clips did the frozen encoder see when it was fine-tuned?
 
 Compares our split with the published Common Voice 7.0 split lists of airesearch/wav2vec2-large-xlsr-53-th
 (docs/probing_plan.md). Clips by id, sentences after normalize_thai, speakers through the clip ids: a speaker
 counts as seen when any of their clips in the Common Voice 27.0 release is in the encoder's training list.
-Test clips are left out. Writes results/cv27_probing/encoder_overlap.{csv,json}; the per-clip flags of the
-validation set go to val_in_encoder_train.csv.
+The test split was added for the sensitivity analysis of Amendment 10 (docs/ablation_plan.md); the probes never
+used it. Writes results/cv27_probing/encoder_overlap.{csv,json} and the per-clip flags {val,test}_in_encoder_train.csv.
 """
 
 import hashlib
@@ -40,7 +40,6 @@ def main():
     seen_speakers = set(everyone.loc[everyone["path"].str.removesuffix(".mp3").isin(clips["train"]), "client_id"])
 
     ours = pd.read_csv(ROOT / "data/manifests/cv27_th_speaker_split.csv", usecols=["clip_id", "client_id", "split", "sentence"])
-    ours = ours[ours["split"].isin(["train", "val"])]
     ours["in_encoder_train"] = ours["clip_id"].isin(clips["train"])
     ours["in_encoder_dev"], ours["in_encoder_test"] = (ours["clip_id"].isin(clips[n]) for n in ("dev", "test"))
     ours["sentence_in_encoder_train"] = ours["sentence"].map(normalize_thai).isin(seen_sentences)
@@ -57,8 +56,9 @@ def main():
     table = pd.DataFrame(rows)
     OUT.mkdir(parents=True, exist_ok=True)
     table.to_csv(OUT / "encoder_overlap.csv", index=False)
-    ours[ours["split"] == "val"][["clip_id", "in_encoder_train", "sentence_in_encoder_train"]].to_csv(
-        OUT / "val_in_encoder_train.csv", index=False)
+    for split, columns in (("val", []), ("test", ["speaker_in_encoder_train"])):
+        ours[ours["split"] == split][["clip_id", "in_encoder_train", "sentence_in_encoder_train", *columns]].to_csv(
+            OUT / f"{split}_in_encoder_train.csv", index=False)
     (OUT / "encoder_overlap.json").write_text(json.dumps({"encoder": "airesearch/wav2vec2-large-xlsr-53-th",
                                                           "commit": COMMIT, "files": files}, indent=2) + "\n")
     print(table.T.to_string())
