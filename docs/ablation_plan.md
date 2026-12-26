@@ -782,3 +782,16 @@ Amendment 5 already lists per layer differ:
 - SMOKE mode uses a few clips and steps to measure seconds per step and project the total time.
   Its models are discarded and support no decision about the settings.
 
+
+### Amendment 7 (2026-12-26 10:58 +0700, after the Stage 1 severe test results and before any baseline output): signal-processing baseline
+
+The full plan is `docs/sp_baseline_plan.md`. It asks whether the layer-3 `spk_sim_other` gain is larger than
+what noise reduction, dereverberation and time-stretch give from the distorted audio alone. It was
+designed after that gain was known.
+
+- Settings are chosen on validation `spk_sim_other` only. The test set needs a separate approval.
+- "Closer to the speaker's voice" may be written only if layer 3 beats the distorted floor and
+  SP1–SP3 on `spk_margin` as well as on `spk_sim_other`. Otherwise the gain may come from cleaner audio.
+- The SP settings are not tuned for CER, so their CER is not the best a baseline could reach. This is
+  stated wherever CER is compared.
+- No earlier hypothesis, test or decision changes.

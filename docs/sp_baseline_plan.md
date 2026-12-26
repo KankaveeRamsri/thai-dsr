@@ -1,7 +1,9 @@
 # Signal-processing baseline (severe): plan
 
-**Status: DRAFT, 2026-12-26. Not approved.** No baseline code exists, and no baseline output has been
-made on any split. On approval this becomes Amendment 7 of `docs/ablation_plan.md`.
+**Status: approved 2026-12-26 for the code, the packages and validation runs, with two edits (the
+`spk_margin` rule and the CER limitation). The test set needs a separate approval.** Registered as
+Amendment 7 of `docs/ablation_plan.md`. When this version was committed no baseline code existed and
+no baseline output had been made on any split.
 
 ## Question
 
@@ -34,8 +36,10 @@ Each one receives **only the distorted waveform** and the same fixed settings fo
 | SP2-voc | SP2, then mel and UNIVERSAL_V1 | control: layer 3 also goes through the vocoder |
 
 - WPE comes before noise reduction: it is a linear filter, and spectral gating breaks its assumptions.
-- **SP3 factor** = syllable rate of the clip (Praat intensity peaks on voiced frames) divided by the
-  median rate of the **distorted train clips**, limited to 0.75–1.33. The distortion changes
+- **SP3 factor** = syllable rate of the clip divided by the median rate of the **distorted train
+  clips**, limited to 0.75–1.33 (above 1 lengthens). Rate: voiced intensity peaks at least 2 dB above the
+  dip before them and within 25 dB of the clip's maximum, per second of audio within those 25 dB (after
+  de Jong & Wempe 2009), measured on the distorted input. A clip without peaks is not stretched. The distortion changes
   tempo every few hundred ms, and one factor per clip cannot undo that. Local correction would need
   the true segment boundaries, which are off limits. Little effect is expected.
 - Nothing undoes the pitch or formant shift: a correction needs the speaker's true values.
@@ -54,6 +58,9 @@ transcripts. Clean audio enters only in scoring. The baseline gets its own score
 | SP1 | stationary or non-stationary gating × strength (`prop_decrease`) 0.6, 0.8, 1.0 |
 | SP2 | WPE taps 10 or 30, with the SP1 setting already chosen |
 
+Everything else keeps the package defaults (`noisereduce`: FFT 1024 at 16 kHz). No loudness normalisation;
+outputs are 16-bit, 16 kHz.
+
 Take the candidate with the highest mean `spk_sim_other` on the 305 severe validation clips; on a tie
 within 0.002, the weaker processing. This makes the baseline as strong as possible on the main
 question, which works **against** the layer-3 claim. CER plays no part in the choice. The choice is
@@ -68,7 +75,8 @@ committed before any test clip is processed, and the test set is run once.
 | `spk_margin` | secondary, new: `spk_sim_other` minus the mean cosine to clean clips of the *other* speakers |
 
 `spk_margin` separates identity from cleanliness: cleaner audio may move an output closer to every
-speaker, identity only closer to its own.
+speaker, identity only closer to its own. The second term is the mean over the other speakers of the
+split of each one's mean cosine, so every speaker counts once.
 
 ## Tests
 
@@ -79,19 +87,29 @@ bootstrap resamples (seed 42), Holm within family at 0.05, as in the Stage 1 tes
 |---|---|---|---|
 | **B1, primary** | L3 minus SP1, SP2, SP3; predicted higher | `spk_sim_other` | 3 |
 | B2 | SP1, SP2, SP3 minus floor | `spk_sim_other` | 3 |
-| B3 | L3 minus SP1, SP2, SP3 | `spk_margin` | 3 |
+| **B3, needed for the wording** | L3 minus floor, SP1, SP2, SP3; predicted higher | `spk_margin` | 4 |
 | B4 | SP1, SP2, SP3 minus floor | CER | 3 |
 | B5 | L3 minus SP1, SP2, SP3 | CER | 3 |
 
 **Claim rule.** "The layer-3 gain is more than simple signal processing gives" needs **all three** B1
 tests supported. A significant difference below 0.02 is undetermined (seed-43 rule).
 
-| B1 result | what may be written |
-|---|---|
-| 3/3 supported, B3 also 3/3 | more than signal processing gives, and specific to the speaker |
-| 3/3 supported, B3 not | more than signal processing gives; may not be speaker-specific |
-| any not supported | not shown to exceed signal processing. This does not show they are equal |
-| any contradicted | that baseline keeps the speaker better than layer 3 |
+**Wording rule.** "Layer 3 is closer to the speaker's voice" may be written only if layer 3 beats
+the distorted floor **and** SP1, SP2 and SP3 on `spk_margin` (B3 4/4 supported) as well as on `spk_sim_other`
+(B1 3/3; the floor comparison was supported in Stage 1). In every other case the text says that
+**the gain may come from cleaner audio**.
+
+| B1 (`spk_sim_other`) | B3 (`spk_margin`) | what may be written |
+|---|---|---|
+| 3/3 supported | 4/4 supported | more than simple signal processing gives, and closer to the speaker's voice |
+| 3/3 supported | anything else | more than simple signal processing gives, but the gain may come from cleaner audio |
+| any not supported | any | not shown to exceed signal processing (not the same as equal); the gain may come from cleaner audio |
+| any contradicted | any | as above, and that baseline scores higher than layer 3 |
+
+**CER wording.** The SP settings are tuned for `spk_sim_other`, so their CER is not the best a
+signal-processing baseline could reach. This is stated next to every CER comparison with SP1–SP3 (B4, B5):
+in the table, in the text and in any figure caption. "Layer 3 has a lower CER than signal
+processing" may be written only about these settings.
 
 - Descriptive: the share of the layer-3 gain that each baseline reaches, (SP − floor) / (L3 − floor),
   with a bootstrap CI; L3 minus SP2-voc; layer 18 beside layer 3.
@@ -111,6 +129,7 @@ tests supported. A significant difference below 0.02 is undetermined (seed-43 ru
 
 ## Limits
 
+- **The CER of SP1–SP3 is not a best case**: their settings maximise `spk_sim_other`, not CER.
 - The noise here is synthetic and steady, the easiest case for noise reduction. That favours the
   baseline. It says nothing about recordings of real patients.
 - Simple, untrained methods only. A trained speech enhancer could do better and is not tested.
