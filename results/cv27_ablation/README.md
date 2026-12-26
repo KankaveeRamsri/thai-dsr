@@ -38,9 +38,9 @@ and layer 9 matches the W2 archive to 4.6e-6.
 
 | hypothesis | layer | result |
 |---|---|---|
-| H1 (lower layers keep F0 and speaker identity better than layer 9) | 3 | **supported**: f0_corr +0.065 [0.036, 0.095], f0_rmse_st −0.38 st [−0.58, −0.18], spk_sim_other +0.021 [0.014, 0.029]; Holm p ≤ 0.003 |
+| H1 (lower layers: better F0 metrics and higher spk_sim_other than layer 9) | 3 | **supported**: f0_corr +0.065 [0.036, 0.095], f0_rmse_st −0.38 st [−0.58, −0.18], spk_sim_other +0.021 [0.014, 0.029]; Holm p ≤ 0.003 |
 | H1 | 6 | **not supported**: all three differences are near 0, Holm p ≥ 0.59 |
-| H2 (deeper layers lose speaker identity) | 18 | **supported**: spk_sim_other −0.039 [−0.045, −0.032], Holm p < 1e-12 |
+| H2 (deeper layers: lower spk_sim_other than layer 9) | 18 | **supported**: spk_sim_other −0.039 [−0.045, −0.032], Holm p < 1e-12 |
 | H2 | 24 | **not decided** (invalid evaluation, see above) |
 
 Seed rule:

@@ -795,3 +795,17 @@ designed after that gain was known.
 - The SP settings are not tuned for CER, so their CER is not the best a baseline could reach. This is
   stated wherever CER is compared.
 - No earlier hypothesis, test or decision changes.
+
+### Amendment 8 (2026-12-26 12:32 +0700, after the validation table of Amendment 7 and before any `spk_margin` value on the test set): approval and an exploratory table
+
+- **Approved:** the baseline test run, once, with the frozen settings and the rules of Amendment 7 unchanged.
+  `spk_sim_other` and `spk_margin` come first. CER follows in `scripts/run_asr_dtw_overnight.sh`, after mild and moderate.
+- **Exploratory, added after seeing validation:** `spk_margin` on the 308 severe test clips for the six DTW
+  layers, the floor, `copysynth_tempo` (the ceiling row of the severe table) and the clean clips.
+  - The four H3 pairs (3 and 6 minus 18 and 24) and each layer minus floor, with 95% CIs and Holm p-values within
+    each set of comparisons. No "supported" or "not supported" label is given.
+  - Distance to the ceiling: (layer − floor) / (ceiling − floor), for copysynth and for clean.
+- **H3 stays as registered, on `spk_sim_other`.** Nothing in this table changes its decision, the Stage 2
+  layers or the wording rule. Layer 3 minus floor, SP1, SP2 and SP3 is decided by family B3 only.
+- **Wording:** no text, table or figure may say that a system preserves speaker identity unless the B3 rule
+  passes. The sentences of H1–H3 above are hypotheses, kept as registered; results are described by metric name.

@@ -1,9 +1,9 @@
 # Signal-processing baseline (severe): plan
 
 **Status: approved 2026-12-26 for the code, the packages and validation runs, with two edits (the
-`spk_margin` rule and the CER limitation). The test set needs a separate approval.** Registered as
-Amendment 7 of `docs/ablation_plan.md`. When this version was committed no baseline code existed and
-no baseline output had been made on any split.
+`spk_margin` rule and the CER limitation). The test run was approved separately on 2026-12-26 12:32, once,
+with the frozen settings and these rules unchanged (Amendment 8).** Registered as Amendment 7 of
+`docs/ablation_plan.md`, before any baseline code or output existed.
 
 ## Question
 

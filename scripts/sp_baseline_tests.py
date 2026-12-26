@@ -3,6 +3,7 @@
 
 Test split: families B1-B5 and the wording rule. Validation split: the same numbers for spk_sim_other and
 spk_margin, descriptive only (the settings were chosen there). Statistics as in dtw_severe_tests.py.
+Until Whisper has scored all four baselines, the test report holds B1-B3 only and says that CER is pending.
 """
 
 import argparse
@@ -71,9 +72,11 @@ def main():
     args = parser.parse_args()
     source, out = cv_data_root() / f"eval/sp_baseline_{args.split}", ROOT / "results/cv27_sp_baseline"
     test, frames = args.split == "test", {}
+    scored = [(source / s / "asr_metrics.csv").exists() for s in (*SP, "SP2-voc")]
+    with_cer = test and all(scored)
     for system in SYSTEMS:
         frame = pd.read_csv(source / system / "per_utterance.csv")
-        if test:
+        if with_cer:
             asr = {"L3": "test_full/mapper_dtw_norm_layer03", "floor": "test_full/distorted"}.get(system, f"sp_baseline_test/{system}")
             cer = pd.read_csv(source.parent / asr / "asr_metrics.csv", usecols=["utterance_id", "severity", "cer_edits", "cer_ref_len"])
             frame = frame.merge(cer[cer["severity"] == "severe"], on=["utterance_id", "severity"], validate="one_to_one")
@@ -85,19 +88,21 @@ def main():
     if not test:
         lines += ["**Descriptive only.** The SP settings were chosen on these clips. No claim is made from this table, and "
                   "CER was not measured (it plays no part in the choice).", ""]
-    lines += ["| system | spk_sim_other [95% CI] | spk_margin [95% CI] | share of the L3 gain |" + (" CER* |" if test else ""),
-              "|---|---|---|---|" + ("---|" if test else "")]
+    elif not with_cer:
+        lines += ["**CER is pending** (B4 and B5): the Whisper run of the four baselines is not finished.", ""]
+    lines += ["| system | spk_sim_other [95% CI] | spk_margin [95% CI] | share of the L3 gain |" + (" CER* |" if with_cer else ""),
+              "|---|---|---|---|" + ("---|" if with_cer else "")]
     for system, frame in frames.items():
         cells = [summarize.fmt(*summarize.cluster_bootstrap(frame[m], frame["client_id"], args.n_boot, 42)[1:])
                  for m in ("spk_sim_other", "spk_margin")]
         cells.append("–" if system in ("floor", "L3") else summarize.fmt(*gain_share(frames, system, args.n_boot), digits=2))
-        if test:
+        if with_cer:
             cells.append(summarize.fmt(*summarize.cluster_ratio_bootstrap(
                 frame["cer_edits"], frame["cer_ref_len"], frame["client_id"], args.n_boot, 42)[1:]))
         lines.append(f"| {system} | " + " | ".join(cells) + " |")
-    if test:
+    if with_cer:
         lines += ["", f"\\* {CER_NOTE}"]
-    tests = run_tests(frames, args.n_boot, FAMILIES if test else {f: FAMILIES[f] for f in ("B1", "B2", "B3")})
+    tests = run_tests(frames, args.n_boot, FAMILIES if with_cer else {f: FAMILIES[f] for f in ("B1", "B2", "B3")})
     for family, part in tests.groupby("family", sort=False):
         lines += ["", f"## {family}: {part.metric.iloc[0]}", "", *([CER_NOTE, ""] if family in ("B4", "B5") else []),
                   "| comparison | diff [95% CI] | p Holm |" + (" decision |" if test else ""), "|---|---|---|" + ("---|" if test else "")]
