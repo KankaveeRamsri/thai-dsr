@@ -95,6 +95,13 @@ class DTWMap:
             raise ValueError(f"{len(clean_frames)} clean frames, the map covers {self.n_clean}")
         return _interpolate(clean_frames, self.clean_positions())
 
+    def unwarp_frames(self, distorted_frames):
+        """Resample ``(T_distorted, D)`` frames onto the clean frame grid (inverse of ``warp_frames``)."""
+        distorted_frames = np.asarray(distorted_frames)
+        if len(distorted_frames) != self.n_distorted:
+            raise ValueError(f"{len(distorted_frames)} distorted frames, the map covers {self.n_distorted}")
+        return _interpolate(distorted_frames, np.interp(np.arange(self.n_clean), self.clean_knots, self.distorted_knots))
+
 
 def align(clean_features, distorted_features, feature):
     """DTWMap between two feature sequences that are already on the mel grid."""
