@@ -1,0 +1,12 @@
+{
+  "stationary": true,
+  "strength": 0.8,
+  "wpe_taps": 10,
+  "reference_rate": 3.4299,
+  "chosen_on": "305 severe validation clips, mean spk_sim_other",
+  "tuned_for_cer": false,
+  "git": {
+    "commit": "23de705c121aeda6d6fd8a46ed6a57a66a366156",
+    "dirty": true
+  }
+}

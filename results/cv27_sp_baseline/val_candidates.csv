@@ -1,0 +1,9 @@
+system,stationary,strength,spk_sim_other,spk_margin,chosen,wpe_taps
+SP1,True,0.60000,0.20402,0.09023,False,
+SP1,False,0.60000,0.20522,0.09038,False,
+SP1,True,0.80000,0.21339,0.08582,True,
+SP1,False,0.80000,0.21430,0.08584,False,
+SP1,True,1.00000,0.17736,0.04277,False,
+SP1,False,1.00000,0.18326,0.05103,False,
+SP2,True,0.80000,0.21602,0.08674,True,10.00000
+SP2,True,0.80000,0.21784,0.08644,False,30.00000
