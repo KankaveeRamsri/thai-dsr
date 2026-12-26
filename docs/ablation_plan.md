@@ -856,3 +856,8 @@ speaker-unseen subset; the correct number is 7, and it was corrected here. Nothi
   floor on `spk_sim_other` and not shown to be above it on `spk_margin`. **No main conclusion changes.**
 - Four H5 comparisons (L3, L6, L9, L12) have a seen-minus-unseen interval that excludes 0, in the direction of *better* results on
   unseen clips. This is the opposite of what exposure of the encoder would give, and comes with the four floor clips above.
+
+### Amendment 11 (2026-12-26 16:02 +0700, after all Stage 1 and baseline results, before any fusion code or output): fusion of layers 3 and 18
+
+The plan is `docs/fusion_plan.md`, **waiting for approval**. One mapper reads layers 3 and 18 of the distorted audio, with two size controls (each layer
+duplicated). Go/no-go on validation, then at most one run on a test set that was already used. No earlier hypothesis, test or decision changes.
