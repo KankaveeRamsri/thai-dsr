@@ -6,7 +6,8 @@
   speaker    one LDA per layer, fitted on clean and severe train clip means together
   f0         ridge per voiced frame
   content    linear CTC on characters
-  all        everything above, in this order
+  content-fixed  the same probe with the corrected optimiser (Deviation 1); --layers to split the work
+  all        everything above except content-fixed, in this order
   clean-up   delete the frame features; needs every score file
 
 Test clips raise an error and no distortion parameter is read. Every step resumes. The script does not start
@@ -252,9 +253,9 @@ def speaker(clips):
     save_scores("speaker", records)
 
 
-def settings(kind):
+def settings(kind, layers=LAYERS):
     """(layer, training condition, conditions to report on); severe-trained probes are not used on clean."""
-    for layer in LAYERS:
+    for layer in layers:
         for fit in CONDITIONS:
             if not (WORK / f"scores_{kind}_layer{layer:02d}_{fit}.csv").exists():
                 yield layer, fit, CONDITIONS if fit == "clean" else ("severe",)
@@ -288,7 +289,7 @@ def f0(clips):
         log(f"F0 layer {layer}, fitted on {fit}: {ridge.n} voiced frames")
 
 
-def content(clips):
+def content(clips, fixed=False, layers=LAYERS):
     texts = {split: clips[split]["transcript"].map(normalize_thai).tolist() for split in SPLITS}
     symbols = sorted(set("".join(texts["train"])))
     number = {c: i + 1 for i, c in enumerate(symbols)}
@@ -305,26 +306,32 @@ def content(clips):
             for i in clash:
                 j = rng.integers(len(who))
                 order[i], order[j] = order[j], order[i]
-    for layer, fit, reports in settings("content"):
+    kind = "contentfixed" if fixed else "content"
+    for layer, fit, reports in settings(kind, layers):
         features = Features("train", fit)
         stats = features.stats(layer)
-        log(f"content layer {layer}, fitted on {fit}")
-        model = probes.train_ctc(Standardised(features.open(layer), stats), targets, len(symbols) + 1, log=log)
+        log(f"{kind} layer {layer}, fitted on {fit}")
+        data, wrap = Standardised(features.open(layer), stats), lambda x: x
+        if fixed:
+            matrix = probes.Whitened.fit(data)
+            wrap = lambda x: probes.Whitened(x, matrix)  # noqa: E731
+        model = probes.train_ctc(wrap(data), targets, len(symbols) + 1, log=log,
+                                 **({"lr": probes.FIXED_LR, "cosine": True} if fixed else {}))
         records = []
         for report in reports:
-            held = Standardised(Features("val", report).open(layer), stats)
+            held = wrap(Standardised(Features("val", report).open(layer), stats))
             outputs = [probes.greedy(model, held[i], symbols) for i in range(len(held))]
             for i, clip in enumerate(clips["val"]["utterance_id"]):
                 records.append({"layer": layer, "fit": fit, "report": report, "clip": clip, "speaker": who[i],
                                 "edits": edit_distance(texts["val"][i], outputs[i]), "length": len(texts["val"][i]),
                                 "edits_chance": sum(edit_distance(texts["val"][o[i]], outputs[i]) for o in others),
                                 "length_chance": sum(len(texts["val"][o[i]]) for o in others), "output": outputs[i]})
-        save_scores(f"content_layer{layer:02d}_{fit}", records)
+        save_scores(f"{kind}_layer{layer:02d}_{fit}", records)
 
 
 def clean_up(_):
     expected = [WORK / "scores_speaker.csv"] + [WORK / f"scores_{kind}_layer{layer:02d}_{fit}.csv"
-                                                for kind in ("f0", "content") for layer in LAYERS for fit in CONDITIONS]
+                                                for kind in ("f0", "content", "contentfixed") for layer in LAYERS for fit in CONDITIONS]
     missing = [p.name for p in expected if not p.exists()]
     if missing:
         raise SystemExit(f"scores missing, nothing deleted: {missing}")
@@ -344,7 +351,8 @@ STEPS = {"features": extract, "audio": audio, "speaker": speaker, "f0": f0, "con
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("step", choices=[*STEPS, "all", "clean-up"])
+    parser.add_argument("step", choices=[*STEPS, "content-fixed", "all", "clean-up"])
+    parser.add_argument("--layers", type=int, nargs="+", choices=LAYERS, default=LAYERS, help="content-fixed only")
     args = parser.parse_args()
     if args.step == "clean-up":
         return clean_up(None)
@@ -357,6 +365,8 @@ def main():
         raise SystemExit(f"{free:.0f} GB free, {MIN_FREE_GB} GB needed: not started")
     clips = load_clips()
     log(f"{free:.0f} GB free; " + ", ".join(f"{k} {len(v)} clips, {v['speaker_id'].nunique()} speakers" for k, v in clips.items()))
+    if args.step == "content-fixed":
+        content(clips, fixed=True, layers=args.layers)
     for name, step in STEPS.items():
         if args.step in (name, "all"):
             step(clips)

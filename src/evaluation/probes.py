@@ -8,6 +8,7 @@ from sklearn.covariance import ledoit_wolf
 LDA_DIM, RIDGE, SEED = 100, 1000.0, 42
 CTC_LR, CTC_BATCH, CTC_EPOCHS = 1e-3, 16, 30
 DRAWS = 200
+FIXED_LR, WHITEN_FLOOR, CONSTANT = 1e-2, 1e-2, 30.0    # corrected CTC optimiser, docs/probing_plan.md, Deviation 1
 
 
 def unit(x):
@@ -99,11 +100,37 @@ def r2_parts(y, predicted, train_mean):
 
 # --- content -----------------------------------------------------------------------------
 
-def train_ctc(clips, targets, n_symbols, epochs=CTC_EPOCHS, lr=CTC_LR, log=None):
+class Whitened:
+    """Decorrelated clips plus one constant input. An affine map, so the probe stays linear in the features."""
+
+    def __init__(self, clips, matrix):
+        self.clips, self.matrix = clips, matrix
+
+    @staticmethod
+    def fit(clips, every=3):
+        """Whitening matrix from every third frame; directions with little variance are damped."""
+        xx, x, n = 0.0, 0.0, 0
+        for start in range(0, len(clips), 100):
+            block = np.concatenate([clips[i] for i in range(start, min(start + 100, len(clips)))])[::every].astype(np.float64)
+            xx, x, n = xx + block.T @ block, x + block.sum(0), n + len(block)
+        values, vectors = np.linalg.eigh(xx / n - np.outer(x / n, x / n))
+        return (vectors / np.sqrt(values + WHITEN_FLOOR * values.mean())).astype(np.float32)
+
+    def __len__(self):
+        return len(self.clips)
+
+    def __getitem__(self, i):
+        white = self.clips[i] @ self.matrix
+        return np.concatenate([white, np.full((len(white), 1), CONSTANT, np.float32)], axis=1)
+
+
+def train_ctc(clips, targets, n_symbols, epochs=CTC_EPOCHS, lr=CTC_LR, log=None, cosine=False):
     """One linear layer on standardised features. ``clips[i]`` gives a (frames, dim) float32 array; symbol 0 is blank."""
     torch.manual_seed(SEED)
     model = torch.nn.Linear(clips[0].shape[1], n_symbols)
     optimizer = torch.optim.Adam(model.parameters(), lr)
+    steps = epochs * int(np.ceil(len(targets) / CTC_BATCH))
+    schedule = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, steps) if cosine else None
     loss_of = torch.nn.CTCLoss(zero_infinity=True)
     rng = np.random.default_rng(SEED)
     for epoch in range(epochs):
@@ -117,6 +144,8 @@ def train_ctc(clips, targets, n_symbols, epochs=CTC_EPOCHS, lr=CTC_LR, log=None)
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
+            if schedule:
+                schedule.step()
             losses.append(loss.item())
         if not np.isfinite(losses).all():
             raise SystemExit("non-finite CTC loss")

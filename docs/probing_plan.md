@@ -96,6 +96,23 @@ input separately. **Any mismatch is reported as a finding**, not explained away.
   at k = 4, averaging does not bring it back.
 - Three scores on different scales: compare layers within a target, never one target with another.
 
+## Deviation 1 (2026-12-26 14:23, after the registered probes were scored, before any score of the corrected probe)
+
+**The registered content probe did not converge, so its scores are not a fair reading of the layers.** Speaker and F0
+are solved in closed form and are not affected.
+
+- **How it showed:** on severe input at layer 18 the probe fitted on severe scored 0.14 and the one fitted on
+  clean 0.29, although both have the same form. Layer 24 on clean scored 0.44, although the encoder's own character output is a
+  linear layer on exactly these features. The training loss was still 3 to 5 per character in 7 of 12 fits.
+- **Cause, found on training loss only** (800 train clips, layers 3, 9, 18, 24): strongly correlated features, and a blank
+  bias that learns too slowly. The optimiser stays on a plateau.
+- **Correction, one setting for all layers and both conditions:** features whitened with the train covariance (floor 1% of
+  the mean variance), one constant input of 30, Adam 1e-2 falling to 0 along a cosine. Still one linear layer with CTC,
+  batch 16, 30 epochs, last epoch, seed 42. The final training loss on those clips fell from 3.7 to 0.0 (layer 24, clean) and from 4.2 to
+  1.0 (layer 18, severe). No validation score was used to choose it.
+- **Reporting:** the corrected probe is used for the content curve and the reading rules, marked as a deviation. The
+  registered scores stay in the results next to it.
+
 ## Figure
 
 `results/cv27_probing/layer_probes.png`: two panels, clean and severe, layers on the x-axis, three

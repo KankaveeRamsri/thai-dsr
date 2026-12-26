@@ -68,7 +68,7 @@ class RidgeTest(unittest.TestCase):
 
 
 class ContentTest(unittest.TestCase):
-    def run_probe(self, planted):
+    def run_probe(self, planted, fixed=False):
         rng, symbols = np.random.default_rng(2), list("abcdef")
         codes = rng.normal(size=(7, DIM)).astype(np.float32) * 3
         clips, targets = [], []
@@ -77,13 +77,20 @@ class ContentTest(unittest.TestCase):
             frames = np.concatenate([np.repeat([0, t], [2, 3]) for t in text] + [[0, 0]])
             clips.append((codes[frames] if planted else 0) + rng.normal(size=(len(frames), DIM)).astype(np.float32))
             targets.append(text.tolist())
-        model = probes.train_ctc(clips[:130], targets[:130], 7, lr=0.03)
+        if fixed:
+            clips = probes.Whitened(clips, probes.Whitened.fit(clips[:130]))
+            clips = [clips[i] for i in range(len(clips))]
+        model = probes.train_ctc(clips[:130], targets[:130], 7, lr=0.03, cosine=fixed)
         texts = ["".join(symbols[i - 1] for i in t) for t in targets[130:]]
         return np.mean([probes.greedy(model, c, symbols) == t for c, t in zip(clips[130:], texts)])
 
     def test_planted_and_absent_characters(self):
         self.assertGreater(self.run_probe(True), 0.8)
         self.assertLess(self.run_probe(False), 0.1)
+
+    def test_corrected_optimiser(self):
+        self.assertGreater(self.run_probe(True, fixed=True), 0.8)
+        self.assertLess(self.run_probe(False, fixed=True), 0.1)
 
 
 class GuardTest(unittest.TestCase):
