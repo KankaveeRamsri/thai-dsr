@@ -1,0 +1,37 @@
+target,layer,condition,score,low,high,chance,reading
+speaker,3,clean,0.99504,0.99033,0.99836,0.50000,reduced by the distortion
+speaker,3,severe,0.87557,0.84660,0.90261,0.50000,reduced by the distortion
+speaker,6,clean,0.99412,0.98906,0.99766,0.50000,reduced by the distortion
+speaker,6,severe,0.86072,0.83263,0.88763,0.50000,reduced by the distortion
+speaker,9,clean,0.98451,0.97525,0.99134,0.50000,reduced by the distortion
+speaker,9,severe,0.83296,0.80528,0.86072,0.50000,reduced by the distortion
+speaker,12,clean,0.94438,0.92472,0.96233,0.50000,reduced by the distortion
+speaker,12,severe,0.77894,0.74522,0.81278,0.50000,reduced by the distortion
+speaker,18,clean,0.90729,0.87877,0.93097,0.50000,reduced by the distortion
+speaker,18,severe,0.73508,0.70296,0.76743,0.50000,reduced by the distortion
+speaker,24,clean,0.83151,0.80454,0.85704,0.50000,reduced by the distortion
+speaker,24,severe,0.64876,0.62175,0.67600,0.50000,reduced by the distortion
+f0,3,clean,0.87933,0.82716,0.91943,0.00000,reduced by the distortion
+f0,3,severe,0.82719,0.79175,0.85809,0.00000,reduced by the distortion
+f0,6,clean,0.83275,0.77758,0.87586,0.00000,no reduction shown
+f0,6,severe,0.79810,0.76048,0.83007,0.00000,no reduction shown
+f0,9,clean,0.75427,0.69753,0.79823,0.00000,no reduction shown
+f0,9,severe,0.74005,0.69816,0.77449,0.00000,no reduction shown
+f0,12,clean,0.68552,0.63198,0.72836,0.00000,no reduction shown
+f0,12,severe,0.67970,0.63621,0.71621,0.00000,no reduction shown
+f0,18,clean,0.59599,0.54717,0.63988,0.00000,no reduction shown
+f0,18,severe,0.61383,0.56689,0.65378,0.00000,no reduction shown
+f0,24,clean,0.45006,0.40303,0.49825,0.00000,no reduction shown
+f0,24,severe,0.47720,0.43272,0.51705,0.00000,no reduction shown
+content,3,clean,0.46932,0.44838,0.48931,-0.03884,reduced by the distortion
+content,3,severe,0.18030,0.17004,0.19039,0.06151,reduced by the distortion
+content,6,clean,0.61783,0.59747,0.63725,-0.07877,reduced by the distortion
+content,6,severe,0.23976,0.22859,0.25129,0.05258,reduced by the distortion
+content,9,clean,0.76381,0.74419,0.78282,-0.09207,reduced by the distortion
+content,9,severe,0.27302,0.26005,0.28620,0.05250,reduced by the distortion
+content,12,clean,0.83644,0.81751,0.85327,-0.09022,reduced by the distortion
+content,12,severe,0.30597,0.28976,0.32230,0.03073,reduced by the distortion
+content,18,clean,0.98042,0.97393,0.98599,-0.08149,reduced by the distortion
+content,18,severe,0.41364,0.38909,0.43914,0.01200,reduced by the distortion
+content,24,clean,0.98716,0.98108,0.99232,-0.08304,reduced by the distortion
+content,24,severe,0.44185,0.41103,0.47470,-0.01055,reduced by the distortion

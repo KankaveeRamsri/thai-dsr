@@ -39,7 +39,8 @@ class Scores:
     def __init__(self):
         read = lambda kind: pd.concat([pd.read_csv(WORK / f"scores_{kind}_layer{n:02d}_{fit}.csv")  # noqa: E731
                                        for n in LAYERS for fit in CONDITIONS], ignore_index=True)
-        self.speaker, self.f0, self.content = pd.read_csv(WORK / "scores_speaker.csv"), read("f0"), read("content")
+        self.speaker, self.f0 = pd.read_csv(WORK / "scores_speaker.csv"), read("f0")
+        self.content, self.registered = read("contentfixed"), read("content")     # Deviation 1
         self.names = sorted(load_clips()["val"]["speaker_id"].unique())
         self.boot = Bootstrap(len(self.names))
         inside = pd.read_csv(OUT / "val_in_encoder_train.csv").set_index("clip_id")["in_encoder_train"]
@@ -128,7 +129,8 @@ def figure(scores, main):
                 plt.Line2D([], [], color=TARGETS["content"][0], linestyle=":", linewidth=1.3, label="Content, chance level")]
     fig.suptitle("What a linear probe reads from each layer", x=0.01, y=0.985, ha="left", fontsize=13, color=INK, fontweight="bold")
     fig.text(0.01, 0.915, "Validation: 305 clips, 48 speakers not used for fitting. Bars: 95% speaker-level bootstrap CI. Compare layers within "
-             "one curve, not one curve with another.", fontsize=9.5, color=MUTED)
+             "one curve, not one curve with another.\nContent: corrected probe (Deviation 1); the encoder was fine-tuned for this task on "
+             "69% of these clips, so its level does not carry over to new speech.", fontsize=9.5, color=MUTED, va="center")
     fig.legend(handles=handles, loc="lower left", ncol=5, frameon=False, fontsize=9.5, labelcolor=INK, bbox_to_anchor=(0.003, 0))
     fig.tight_layout(rect=(0, 0.06, 1, 0.91))
     fig.savefig(OUT / "layer_probes.png", dpi=160, facecolor="white")
@@ -140,7 +142,8 @@ def main():
     names, records = {"speaker": "Speaker, AUC", "f0": "F0, R²", "content": "Content, 1 − CER"}, []
     lines = ["# Layer probes: speaker, F0 and content", "",
              "Validation: 305 clips, 48 speakers not used for fitting. Score [95% CI], 10,000 speaker resamples. Descriptive. "
-             "Method and reading rules: `docs/probing_plan.md`.", "", "## Main table", "",
+             "Method and reading rules: `docs/probing_plan.md`. **Content comes from the corrected probe (Deviation 1)**; the "
+             "registered one did not converge and is listed under secondary scores.", "", "## Main table", "",
              "| target | layer | clean | severe | clean − severe | reading |", "|---|---|---|---|---|---|"]
     for target in TARGETS:
         for n in LAYERS:
@@ -185,6 +188,11 @@ def main():
     for n in LAYERS:
         row = [scores.ratio(scores.pick("f0", n, c), "error_within", "spread_within") for c in CONDITIONS]
         row += [scores.main(t, n, "severe", "clean") for t in ("f0", "content")]
+        lines.append(f"| {n} | " + " | ".join(fmt(interval(d)) for d in row) + " |")
+    lines += ["", "Content with the registered probe, which did not converge (Deviation 1):", "",
+              "| layer | clean | severe | fitted on clean, severe input |", "|---|---|---|---|"]
+    for n in LAYERS:
+        row = [scores.ratio(scores.pick("registered", n, *c), "edits", "length") for c in (("clean",), ("severe",), ("severe", "clean"))]
         lines.append(f"| {n} | " + " | ".join(fmt(interval(d)) for d in row) + " |")
     medians = {c: [np.nanmedian(t) if np.isfinite(t).any() else np.nan for t in np.split(
         np.load(WORK / f"val_{c}_f0.npy"), np.load(WORK / f"val_{c}_borders.npy")[1:-1])] for c in CONDITIONS}
