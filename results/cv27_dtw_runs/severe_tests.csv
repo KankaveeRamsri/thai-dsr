@@ -1,0 +1,21 @@
+family,comparison,metric,predicted,diff,ci_low,ci_high,p,p_holm,decision
+H3,L3 - L18,spk_sim_other,higher,0.0633273,0.053074,0.0738406,7.10543e-15,2.84217e-14,supported
+H3,L3 - L24,spk_sim_other,higher,0.115896,0.0987441,0.133906,7.10543e-15,2.84217e-14,supported
+H3,L6 - L18,spk_sim_other,higher,0.0343201,0.0263682,0.0424653,8.08399e-10,8.08399e-10,supported
+H3,L6 - L24,spk_sim_other,higher,0.0868889,0.0712574,0.103205,3.55271e-14,7.10543e-14,supported
+H4,L18 - L3,cer,lower,-0.00306849,-0.0516682,0.0489794,0.690058,1,not supported
+H4,L24 - L3,cer,lower,0.0751781,0.0114939,0.146,0.0104407,0.031322,contradicted
+H4,L18 - L6,cer,lower,0.000986301,-0.0500455,0.0529307,0.53937,1,not supported
+H4,L24 - L6,cer,lower,0.0792329,0.0116265,0.152832,0.00147615,0.00590461,contradicted
+H5,L3 - floor,cer,lower,0.0327671,-0.0290211,0.0903245,0.0235383,0.0941534,not supported
+H5,L6 - floor,cer,lower,0.0287123,-0.0357177,0.0924868,0.485758,0.485758,not supported
+H5,L9 - floor,cer,lower,0.0233425,-0.0410987,0.0863751,0.192794,0.385587,not supported
+H5,L12 - floor,cer,lower,0.0848219,0.0179535,0.150313,0.000780688,0.00390344,contradicted
+H5,L18 - floor,cer,lower,0.0296986,-0.0347816,0.0941922,0.119809,0.359426,not supported
+H5,L24 - floor,cer,lower,0.107945,0.0352416,0.180854,0.000418719,0.00251231,contradicted
+identity,L3 - floor,spk_sim_other,two-sided,0.0661634,0.0482124,0.0845712,2.88492e-09,1.73095e-08,above floor
+identity,L6 - floor,spk_sim_other,two-sided,0.0371561,0.0188143,0.0557052,0.000437371,0.00131211,above floor
+identity,L9 - floor,spk_sim_other,two-sided,0.0344013,0.0187357,0.0500785,0.000126869,0.000507475,above floor
+identity,L12 - floor,spk_sim_other,two-sided,-0.0181315,-0.0314461,-0.00472417,0.00674349,0.013487,undetermined (seed 43)
+identity,L18 - floor,spk_sim_other,two-sided,0.00283605,-0.0123309,0.0182795,0.665676,0.665676,no difference shown
+identity,L24 - floor,spk_sim_other,two-sided,-0.0497328,-0.0635858,-0.0358077,5.86081e-08,2.9304e-07,below floor

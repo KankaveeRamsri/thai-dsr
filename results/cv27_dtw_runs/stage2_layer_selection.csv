@@ -1,0 +1,7 @@
+layer,clips,cer,spk_sim_other,candidate,chosen
+3,305,0.6792,0.2586,False,False
+6,305,0.6612,0.2288,False,False
+9,305,0.6619,0.2188,False,False
+12,305,0.7001,0.172,False,False
+18,305,0.638,0.1886,True,True
+24,305,0.7095,0.1377,False,False

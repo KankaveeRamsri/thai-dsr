@@ -1,0 +1,9 @@
+system,row,cer,cer_low,cer_high,spk_sim_other,spk_low,spk_high
+distorted,floor (distorted input),0.65589,0.60286,0.71421,0.20642,0.19427,0.21809
+mapper_dtw_norm_layer03,layer 3,0.68866,0.64161,0.73846,0.27259,0.25409,0.29118
+mapper_dtw_norm_layer06,layer 6,0.6846,0.63607,0.73895,0.24358,0.22536,0.26163
+mapper_dtw_norm_layer09,layer 9,0.67923,0.62612,0.73801,0.24082,0.22395,0.25674
+mapper_dtw_norm_layer12,layer 12,0.74071,0.68682,0.80117,0.18829,0.17283,0.20346
+mapper_dtw_norm_layer18,layer 18,0.68559,0.63636,0.73822,0.20926,0.19347,0.22473
+mapper_dtw_norm_layer24,layer 24,0.76384,0.71338,0.82216,0.15669,0.14129,0.17146
+copysynth_tempo,copysynth (distorted timeline),0.10181,0.08679,0.11782,0.55578,0.53194,0.5796
