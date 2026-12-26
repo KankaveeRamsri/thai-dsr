@@ -1,0 +1,121 @@
+subset,clips,speakers,system,row,metric,value,ci_low,ci_high
+all,308,48,distorted,floor (distorted input),cer,0.65589,0.60286,0.71421
+all,308,48,distorted,floor (distorted input),spk_sim_other,0.20642,0.19427,0.21809
+all,308,48,distorted,floor (distorted input),spk_margin,0.09200,0.08042,0.10324
+all,308,48,mapper_dtw_norm_layer03,layer 3,cer,0.68866,0.64161,0.73846
+all,308,48,mapper_dtw_norm_layer03,layer 3,spk_sim_other,0.27259,0.25409,0.29118
+all,308,48,mapper_dtw_norm_layer03,layer 3,spk_margin,0.10419,0.08729,0.12073
+all,308,48,mapper_dtw_norm_layer06,layer 6,cer,0.68460,0.63607,0.73895
+all,308,48,mapper_dtw_norm_layer06,layer 6,spk_sim_other,0.24358,0.22536,0.26163
+all,308,48,mapper_dtw_norm_layer06,layer 6,spk_margin,0.08365,0.06710,0.09953
+all,308,48,mapper_dtw_norm_layer09,layer 9,cer,0.67923,0.62612,0.73801
+all,308,48,mapper_dtw_norm_layer09,layer 9,spk_sim_other,0.24082,0.22395,0.25674
+all,308,48,mapper_dtw_norm_layer09,layer 9,spk_margin,0.07663,0.06100,0.09176
+all,308,48,mapper_dtw_norm_layer12,layer 12,cer,0.74071,0.68682,0.80117
+all,308,48,mapper_dtw_norm_layer12,layer 12,spk_sim_other,0.18829,0.17283,0.20346
+all,308,48,mapper_dtw_norm_layer12,layer 12,spk_margin,0.04783,0.03179,0.06351
+all,308,48,mapper_dtw_norm_layer18,layer 18,cer,0.68559,0.63636,0.73822
+all,308,48,mapper_dtw_norm_layer18,layer 18,spk_sim_other,0.20926,0.19347,0.22473
+all,308,48,mapper_dtw_norm_layer18,layer 18,spk_margin,0.05486,0.03997,0.06921
+all,308,48,mapper_dtw_norm_layer24,layer 24,cer,0.76384,0.71338,0.82216
+all,308,48,mapper_dtw_norm_layer24,layer 24,spk_sim_other,0.15669,0.14129,0.17146
+all,308,48,mapper_dtw_norm_layer24,layer 24,spk_margin,0.02827,0.01170,0.04453
+all,308,48,copysynth_tempo,copysynth (distorted timeline),cer,0.10181,0.08679,0.11782
+all,308,48,copysynth_tempo,copysynth (distorted timeline),spk_sim_other,0.55578,0.53194,0.57960
+all,308,48,copysynth_tempo,copysynth (distorted timeline),spk_margin,0.36029,0.33515,0.38529
+seen,215,40,distorted,floor (distorted input),cer,0.61997,0.57339,0.66568
+seen,215,40,distorted,floor (distorted input),spk_sim_other,0.20412,0.18858,0.21964
+seen,215,40,distorted,floor (distorted input),spk_margin,0.09158,0.07656,0.10613
+seen,215,40,mapper_dtw_norm_layer03,layer 3,cer,0.69661,0.63952,0.75904
+seen,215,40,mapper_dtw_norm_layer03,layer 3,spk_sim_other,0.27451,0.25326,0.29575
+seen,215,40,mapper_dtw_norm_layer03,layer 3,spk_margin,0.10628,0.08665,0.12608
+seen,215,40,mapper_dtw_norm_layer06,layer 6,cer,0.69881,0.64554,0.76065
+seen,215,40,mapper_dtw_norm_layer06,layer 6,spk_sim_other,0.24873,0.22735,0.27021
+seen,215,40,mapper_dtw_norm_layer06,layer 6,spk_margin,0.08764,0.06824,0.10640
+seen,215,40,mapper_dtw_norm_layer09,layer 9,cer,0.69771,0.63171,0.77473
+seen,215,40,mapper_dtw_norm_layer09,layer 9,spk_sim_other,0.24302,0.22230,0.26267
+seen,215,40,mapper_dtw_norm_layer09,layer 9,spk_margin,0.07954,0.05998,0.09815
+seen,215,40,mapper_dtw_norm_layer12,layer 12,cer,0.75503,0.68599,0.83543
+seen,215,40,mapper_dtw_norm_layer12,layer 12,spk_sim_other,0.18760,0.16917,0.20533
+seen,215,40,mapper_dtw_norm_layer12,layer 12,spk_margin,0.04916,0.02944,0.06850
+seen,215,40,mapper_dtw_norm_layer18,layer 18,cer,0.67776,0.62639,0.73583
+seen,215,40,mapper_dtw_norm_layer18,layer 18,spk_sim_other,0.21007,0.19101,0.22828
+seen,215,40,mapper_dtw_norm_layer18,layer 18,spk_margin,0.05746,0.03931,0.07500
+seen,215,40,mapper_dtw_norm_layer24,layer 24,cer,0.76586,0.71538,0.82726
+seen,215,40,mapper_dtw_norm_layer24,layer 24,spk_sim_other,0.15606,0.13822,0.17380
+seen,215,40,mapper_dtw_norm_layer24,layer 24,spk_margin,0.02724,0.00766,0.04739
+seen,215,40,copysynth_tempo,copysynth (distorted timeline),cer,0.10851,0.08884,0.13090
+seen,215,40,copysynth_tempo,copysynth (distorted timeline),spk_sim_other,0.56557,0.54029,0.59162
+seen,215,40,copysynth_tempo,copysynth (distorted timeline),spk_margin,0.37143,0.34430,0.39867
+unseen,93,31,distorted,floor (distorted input),cer,0.73885,0.61176,0.88692
+unseen,93,31,distorted,floor (distorted input),spk_sim_other,0.21174,0.19730,0.22612
+unseen,93,31,distorted,floor (distorted input),spk_margin,0.09296,0.08068,0.10540
+unseen,93,31,mapper_dtw_norm_layer03,layer 3,cer,0.67029,0.61864,0.72512
+unseen,93,31,mapper_dtw_norm_layer03,layer 3,spk_sim_other,0.26813,0.24792,0.29171
+unseen,93,31,mapper_dtw_norm_layer03,layer 3,spk_margin,0.09934,0.08220,0.11905
+unseen,93,31,mapper_dtw_norm_layer06,layer 6,cer,0.65180,0.58178,0.75598
+unseen,93,31,mapper_dtw_norm_layer06,layer 6,spk_sim_other,0.23166,0.21252,0.25214
+unseen,93,31,mapper_dtw_norm_layer06,layer 6,spk_margin,0.07444,0.05649,0.09402
+unseen,93,31,mapper_dtw_norm_layer09,layer 9,cer,0.63656,0.59087,0.68744
+unseen,93,31,mapper_dtw_norm_layer09,layer 9,spk_sim_other,0.23576,0.21853,0.25299
+unseen,93,31,mapper_dtw_norm_layer09,layer 9,spk_margin,0.06989,0.05227,0.08762
+unseen,93,31,mapper_dtw_norm_layer12,layer 12,cer,0.70765,0.64816,0.78168
+unseen,93,31,mapper_dtw_norm_layer12,layer 12,spk_sim_other,0.18990,0.16952,0.20893
+unseen,93,31,mapper_dtw_norm_layer12,layer 12,spk_margin,0.04474,0.02661,0.06162
+unseen,93,31,mapper_dtw_norm_layer18,layer 18,cer,0.70366,0.61497,0.79509
+unseen,93,31,mapper_dtw_norm_layer18,layer 18,spk_sim_other,0.20737,0.19032,0.22432
+unseen,93,31,mapper_dtw_norm_layer18,layer 18,spk_margin,0.04883,0.03321,0.06395
+unseen,93,31,mapper_dtw_norm_layer24,layer 24,cer,0.75916,0.66287,0.89127
+unseen,93,31,mapper_dtw_norm_layer24,layer 24,spk_sim_other,0.15814,0.14050,0.17484
+unseen,93,31,mapper_dtw_norm_layer24,layer 24,spk_margin,0.03064,0.01218,0.04790
+unseen,93,31,copysynth_tempo,copysynth (distorted timeline),cer,0.08633,0.06153,0.11386
+unseen,93,31,copysynth_tempo,copysynth (distorted timeline),spk_sim_other,0.53317,0.49451,0.57010
+unseen,93,31,copysynth_tempo,copysynth (distorted timeline),spk_margin,0.33455,0.29675,0.36974
+"unseen, sentence unseen",40,23,distorted,floor (distorted input),cer,0.71245,0.58718,0.85562
+"unseen, sentence unseen",40,23,distorted,floor (distorted input),spk_sim_other,0.20742,0.19216,0.22435
+"unseen, sentence unseen",40,23,distorted,floor (distorted input),spk_margin,0.08658,0.07754,0.09620
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer03,layer 3,cer,0.64659,0.57605,0.71541
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer03,layer 3,spk_sim_other,0.26012,0.23130,0.29503
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer03,layer 3,spk_margin,0.09690,0.06820,0.12840
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer06,layer 6,cer,0.70763,0.59218,0.90110
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer06,layer 6,spk_sim_other,0.24545,0.22145,0.27208
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer06,layer 6,spk_margin,0.08802,0.06229,0.11414
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer09,layer 9,cer,0.70120,0.63319,0.76733
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer09,layer 9,spk_sim_other,0.24566,0.22239,0.26898
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer09,layer 9,spk_margin,0.07928,0.05521,0.10036
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer12,layer 12,cer,0.68434,0.61662,0.74064
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer12,layer 12,spk_sim_other,0.20488,0.18073,0.22656
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer12,layer 12,spk_margin,0.06019,0.03513,0.07996
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer18,layer 18,cer,0.68434,0.60659,0.76935
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer18,layer 18,spk_sim_other,0.21336,0.19198,0.23466
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer18,layer 18,spk_margin,0.05681,0.03409,0.07675
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer24,layer 24,cer,0.86345,0.68828,1.12958
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer24,layer 24,spk_sim_other,0.17088,0.14204,0.19335
+"unseen, sentence unseen",40,23,mapper_dtw_norm_layer24,layer 24,spk_margin,0.04366,0.01547,0.06548
+"unseen, sentence unseen",40,23,copysynth_tempo,copysynth (distorted timeline),cer,0.08755,0.05192,0.13005
+"unseen, sentence unseen",40,23,copysynth_tempo,copysynth (distorted timeline),spk_sim_other,0.54520,0.51260,0.57551
+"unseen, sentence unseen",40,23,copysynth_tempo,copysynth (distorted timeline),spk_margin,0.35492,0.31586,0.38751
+"unseen, speaker unseen",36,7,distorted,floor (distorted input),cer,0.71790,0.55899,1.00449
+"unseen, speaker unseen",36,7,distorted,floor (distorted input),spk_sim_other,0.19805,0.16912,0.22632
+"unseen, speaker unseen",36,7,distorted,floor (distorted input),spk_margin,0.07926,0.05636,0.10088
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer03,layer 3,cer,0.64199,0.57780,0.70289
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer03,layer 3,spk_sim_other,0.25558,0.23630,0.27609
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer03,layer 3,spk_margin,0.08732,0.06877,0.10235
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer06,layer 6,cer,0.58575,0.51407,0.66849
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer06,layer 6,spk_sim_other,0.21639,0.19051,0.23434
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer06,layer 6,spk_margin,0.06238,0.03669,0.08441
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer09,layer 9,cer,0.62137,0.55098,0.69124
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer09,layer 9,spk_sim_other,0.23441,0.21206,0.25299
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer09,layer 9,spk_margin,0.06863,0.04146,0.08876
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer12,layer 12,cer,0.71134,0.64447,0.75550
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer12,layer 12,spk_sim_other,0.17747,0.14300,0.20750
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer12,layer 12,spk_margin,0.03409,0.00079,0.06161
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer18,layer 18,cer,0.80881,0.65245,0.94375
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer18,layer 18,spk_sim_other,0.20050,0.17227,0.22008
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer18,layer 18,spk_margin,0.04283,0.01362,0.06285
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer24,layer 24,cer,0.89222,0.67160,1.20604
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer24,layer 24,spk_sim_other,0.15796,0.12742,0.18370
+"unseen, speaker unseen",36,7,mapper_dtw_norm_layer24,layer 24,spk_margin,0.02785,-0.00579,0.05554
+"unseen, speaker unseen",36,7,copysynth_tempo,copysynth (distorted timeline),cer,0.06467,0.03625,0.09963
+"unseen, speaker unseen",36,7,copysynth_tempo,copysynth (distorted timeline),spk_sim_other,0.51671,0.44512,0.58198
+"unseen, speaker unseen",36,7,copysynth_tempo,copysynth (distorted timeline),spk_margin,0.32155,0.24276,0.38757

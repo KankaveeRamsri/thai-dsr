@@ -824,7 +824,7 @@ same outputs, same CER, `spk_sim_other` and `spk_margin` values. `scripts/unseen
 
 - **Unseen** means that the clip id is not in the encoder's training list. Of the 93 clips, 53 have a sentence and 57 a speaker that
   the list contains through other clips. Two stricter subsets are shown as estimates without tests: sentence also unseen
-  (40 clips), speaker also unseen (36 clips, 13 speakers). Only 13 clips from 6 speakers are unseen in every sense, too few to report.
+  (40 clips), speaker also unseen (36 clips, 7 speakers). Only 13 clips from 6 speakers are unseen in every sense, too few to report.
 - **Comparisons:** H3, H4, H5 and identity as in `scripts/dtw_severe_tests.py`, and the two exploratory `spk_margin` sets of
   Amendment 8. Same tests, with Holm inside each family.
 - **Also:** the effect on seen clips minus the effect on unseen clips, with a 95% CI from resampling all 48 speakers. This is the direct check
@@ -841,3 +841,18 @@ same outputs, same CER, `spk_sim_other` and `spk_margin` values. `scripts/unseen
 - With 30% of the clips, a lost p-value is expected and is not evidence that the overlap caused the result. "Unchanged" for a
   non-significant comparison is weak evidence too.
 - The registered decisions stay those of the full set. This analysis cannot establish or rescue a hypothesis.
+
+**Outcome** *(added 2026-12-26, after the run; `results/cv27_dtw_runs/unseen_results.md`)*. The text above said 13 speakers for the
+speaker-unseen subset; the correct number is 7, and it was corrected here. Nothing else above was changed.
+
+- 23 of 30 comparisons read "unchanged", 5 "weaker evidence" (H4 L24 - L3 and L24 - L6; H5 L24 - floor; identity L6 and L9
+  minus floor) and 2 "changed".
+- **Changed 1: H5, L12 - floor.** Significantly worse than the floor on the full set (+0.085); on unseen clips -0.031 [-0.200, 0.113],
+  not significant. The CER of the *floor* is higher on unseen clips (0.739 against 0.620 on seen clips), and the floor does not
+  use the encoder. Post hoc: four unseen floor clips have a CER above 1.5 (one seen clip does), while the median clip CER is the same (0.674 and
+  0.679). With the CER capped at 1 per clip, layer 12 is worse than the floor on unseen clips too (0.675 against 0.625).
+- **Changed 2: `spk_margin`, L9 - floor.** Below the floor on both sets (-0.015 and -0.023); only the unseen one is significant.
+- H3 holds for all four pairs on both speaker metrics. H4 and H5 are supported nowhere, as before. Layer 3 is still above the
+  floor on `spk_sim_other` and not shown to be above it on `spk_margin`. **No main conclusion changes.**
+- Four H5 comparisons (L3, L6, L9, L12) have a seen-minus-unseen interval that excludes 0, in the direction of *better* results on
+  unseen clips. This is the opposite of what exposure of the encoder would give, and comes with the four floor clips above.

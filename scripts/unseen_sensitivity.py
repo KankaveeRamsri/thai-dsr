@@ -115,6 +115,16 @@ def main():
         lines += [f"| {r.comparison} | {summarize.fmt(r.all, r.all_low, r.all_high)} | {r.all_p_holm:.2g} | "
                   f"{summarize.fmt(r.unseen, r.unseen_low, r.unseen_high)} | {r.unseen_p_holm:.2g} | "
                   f"{summarize.fmt(r.seen_minus_unseen, r.gap_low, r.gap_high)} | {r.reading} |" for r in part.itertuples()]
+    lines += ["", "## Post hoc: why the CER of the floor differs between seen and unseen clips", "",
+              "Added after the tables above. CER has no upper limit, so a few clips where Whisper writes far too much text can move "
+              "a pooled CER. \"Capped\" counts at most as many edits as reference characters per clip.", "",
+              "| system | clips with CER > 1.5, seen / unseen | median clip CER, seen / unseen | capped CER, seen / unseen |", "|---|---|---|---|"]
+    for system, row in ROWS:
+        edits, size = frames[system]["cer_edits"], frames[system]["cer_ref_len"]
+        cer, capped, parts = edits / size, np.minimum(edits, size), (seen, ~seen)
+        lines.append(f"| {row} | " + " | ".join([" / ".join(str(int((cer[m] > 1.5).sum())) for m in parts),
+                                                 " / ".join(f"{np.median(cer[m]):.3f}" for m in parts),
+                                                 " / ".join(f"{capped[m].sum() / size[m].sum():.3f}" for m in parts)]) + " |")
     (OUT / "unseen_results.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
