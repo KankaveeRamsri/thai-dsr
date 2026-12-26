@@ -13,6 +13,7 @@ import numpy as np
 import torch
 
 from src.training.splits import row_indices_for_split
+from src.utils.config import layer_tuple
 
 STD_FLOOR = 1e-5
 
@@ -60,7 +61,7 @@ def compute_train_input_stats(dataset, splits, layer=None, std_floor=STD_FLOOR):
     clip_ids = sorted(set(dataset.manifest["utterance_id"].iloc[indices]))
     meta = {
         "split": "train",
-        "layer": None if layer is None else int(layer),
+        "layer": list(layer) if isinstance(layer, tuple) else None if layer is None else int(layer),
         "n_clips": len(indices),
         "n_frames": int(count),
         "clip_ids_sha256": hashlib.sha256("\n".join(clip_ids).encode()).hexdigest(),
@@ -68,3 +69,23 @@ def compute_train_input_stats(dataset, splits, layer=None, std_floor=STD_FLOOR):
         "n_dims_at_floor": int((std == std_floor).sum()),
     }
     return torch.from_numpy(mean.astype(np.float32)), torch.from_numpy(std.astype(np.float32)), meta
+
+
+def check_reference_stats(mean, std, layer, reference, tolerance=1e-3):
+    """Compare each layer's part of the statistics with the stored single-layer ones.
+
+    ``reference`` maps ``layer<NN>_mean`` / ``layer<NN>_std`` to arrays. Returns the
+    largest relative L2 difference; raises if it exceeds ``tolerance``.
+    """
+    layers = layer_tuple(layer)
+    mean_parts, std_parts = np.split(np.asarray(mean), len(layers)), np.split(np.asarray(std), len(layers))
+    worst = 0.0
+    for value, *parts in zip(layers, mean_parts, std_parts):
+        for name, part in zip(("mean", "std"), parts):
+            expected = reference[f"layer{value:02d}_{name}"]
+            difference = float(np.linalg.norm(part - expected) / np.linalg.norm(expected))
+            if not difference <= tolerance:
+                raise ValueError(f"layer {value} input {name} differs from the single-layer run by "
+                                 f"{difference:.2e} (tolerance {tolerance:.0e})")
+            worst = max(worst, difference)
+    return worst

@@ -36,6 +36,7 @@ from src.utils.config import (  # noqa: E402
     DEFAULT_TRAIN_CONFIG_PATH,
     get_selected_layer,
     load_yaml_config,
+    normalize_layer,
 )
 from src.utils.mel import LOG_CLIP_VALUE, compute_mel  # noqa: E402
 
@@ -78,10 +79,10 @@ def load_mapper(checkpoint_path, device, model_config_path, train_config_path, l
 
     checkpoint_train_config = checkpoint.get("train_config") or checkpoint.get("config", {})
     checkpoint_layer = checkpoint_train_config.get("data", {}).get("layer")
-    configured_layer = get_selected_layer(train_config_path) if layer is None else int(layer)
-    if norm_layer is not None and int(norm_layer) != configured_layer:
+    configured_layer = get_selected_layer(train_config_path) if layer is None else normalize_layer(layer)
+    if norm_layer is not None and normalize_layer(norm_layer) != configured_layer:
         raise ValueError(f"input statistics are for layer {norm_layer}, configured layer {configured_layer}")
-    if checkpoint_layer is not None and int(checkpoint_layer) != configured_layer:
+    if checkpoint_layer is not None and normalize_layer(checkpoint_layer) != configured_layer:
         raise ValueError(
             "Checkpoint/config layer mismatch: "
             f"checkpoint={checkpoint_layer}, configs/train.yaml={configured_layer}"
@@ -184,7 +185,8 @@ def main():
     parser.add_argument("--manifest", type=str, default=None, help="Optional manifest used to select batch inputs.")
     parser.add_argument("--splits", type=str, default=None, help="Optional utterance split JSON for batch filtering.")
     parser.add_argument("--split", choices=("train", "val", "test"), default=None)
-    parser.add_argument("--layer", type=int, default=None, help="Override the wav2vec2 layer.")
+    parser.add_argument("--layer", type=int, nargs="+", default=None,
+                        help="Override the wav2vec2 layer; two for a fusion mapper, e.g. --layer 3 18.")
     parser.add_argument(
         "--hifigan_model",
         type=str,
@@ -206,7 +208,7 @@ def main():
         raise ValueError(f"Unsupported vocoder type: {vocoder_config['type']}")
 
     t0 = time.perf_counter()
-    configured_layer = get_selected_layer(args.train_config) if args.layer is None else args.layer
+    configured_layer = get_selected_layer(args.train_config) if args.layer is None else normalize_layer(args.layer)
     encoder = Wav2Vec2ContentEncoder(
         device=device,
         train_config_path=args.train_config,

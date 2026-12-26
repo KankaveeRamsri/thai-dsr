@@ -1,9 +1,11 @@
 """Train the configured wav2vec2-to-mel Bi-LSTM mapper."""
 
 import argparse
+import hashlib
 import json
 import os
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -19,15 +21,19 @@ from tqdm import tqdm
 from src.models.mapper import build_mapper_from_config
 from src.training.dataset import DysarthricDataset, collate_fn
 from src.training.grad_clip import clip
-from src.training.input_norm import compute_train_input_stats
+from src.training.input_norm import check_reference_stats, compute_train_input_stats
 from src.training.splits import SPLIT_NAMES, load_or_create_splits, row_indices_for_split
 from src.utils.config import (
     DEFAULT_DATA_CONFIG_PATH,
     DEFAULT_MODEL_CONFIG_PATH,
     DEFAULT_TRAIN_CONFIG_PATH,
     REPO_ROOT,
+    layer_tuple,
     load_yaml_config,
+    normalize_layer,
 )
+
+INCOMPLETE = 3  # exit code: out of time, run again with --auto-resume to continue
 
 
 COLOR_TRAIN = "#2a78d6"
@@ -48,6 +54,15 @@ def set_seed(seed):
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
+
+
+def parameters_sha256(model):
+    """Fingerprint of the trainable weights (runs with equal shapes and seed must start equal)."""
+    digest = hashlib.sha256()
+    for name, parameter in model.named_parameters():
+        digest.update(name.encode())
+        digest.update(parameter.detach().cpu().numpy().tobytes())
+    return digest.hexdigest()
 
 
 def get_device(preference="auto"):
@@ -370,7 +385,11 @@ def parse_args():
     parser.add_argument("--num-workers", type=int, default=None, help="Temporary loader override.")
     parser.add_argument("--checkpoint-dir", default=None, help="Temporary output override.")
     parser.add_argument("--log-dir", default=None, help="Temporary output override.")
-    parser.add_argument("--layer", type=int, default=None, help="Override the wav2vec2 layer.")
+    layer_group = parser.add_mutually_exclusive_group()
+    layer_group.add_argument("--layer", type=int, default=None, help="Override the wav2vec2 layer.")
+    layer_group.add_argument("--layers", type=int, nargs="+", default=None,
+                             help="Concatenate several layers of the distorted audio, e.g. --layers 3 18 "
+                                  "(docs/fusion_plan.md). The mapper input becomes 1024 per layer.")
     parser.add_argument("--resume-checkpoint", default=None, help="Checkpoint to resume from.")
     parser.add_argument("--save-latest", default=None,
                         help="Write a full resumable checkpoint (model, optimizer, scheduler, "
@@ -436,6 +455,14 @@ def parse_args():
     parser.add_argument("--fixed-splits", action="store_true",
                         help="Use the --splits file exactly as given (e.g. a speaker-level split); "
                              "fail instead of regenerating it when ratios/seed differ from data.yaml.")
+    parser.add_argument("--check-input-stats", default=None,
+                        help="npz with layer<NN>_mean / layer<NN>_std of the single-layer runs: stop before "
+                             "training if this run's per-layer statistics differ (relative L2 > 1e-3).")
+    parser.add_argument("--skip-test", action="store_true",
+                        help="Do not compute a held-out test loss (the manifest may then hold no test rows).")
+    parser.add_argument("--deadline", type=float, default=0,
+                        help="Unix time. Stop cleanly before an epoch that would end after it "
+                             f"(exit code {INCOMPLETE}); needs --save-latest, continue with --auto-resume.")
     return parser.parse_args()
 
 
@@ -444,10 +471,15 @@ def main():
     train_config = load_yaml_config(args.train_config)
     data_config = load_yaml_config(args.data_config)
     model_config = load_yaml_config(args.model_config)
-    if args.layer is not None:
-        if not 0 <= args.layer <= 24:
-            raise ValueError(f"layer must be between 0 and 24, got {args.layer}")
-        train_config["data"]["layer"] = args.layer
+    if args.layer is not None or args.layers is not None:
+        layer = normalize_layer(args.layers if args.layer is None else args.layer)
+        train_config["data"]["layer"] = list(layer) if isinstance(layer, tuple) else layer
+        # Fusion: only the input width changes (docs/fusion_plan.md).
+        model_config["mapper"]["input_dim"] = int(model_config["mapper"]["input_dim"]) * len(layer_tuple(layer))
+        if isinstance(layer, tuple) and args.unfreeze_top_layers:
+            raise ValueError("--layers cannot be combined with --unfreeze-top-layers")
+    if args.deadline and not args.save_latest:
+        raise ValueError("--deadline needs --save-latest")
 
     runtime = train_config["runtime"]
     optim_config = train_config["optim"]
@@ -565,6 +597,12 @@ def main():
         print(f"Input normalisation: layer {dataset.layer}, {input_norm_meta['n_clips']} train clip(s), "
               f"{input_norm_meta['n_frames']} frame(s); mean |mean| {input_mean.abs().mean():.3f}, "
               f"mean std {input_std.mean():.3f}", flush=True)
+        if args.check_input_stats:
+            with np.load(project_path(args.check_input_stats)) as reference:
+                worst = check_reference_stats(input_mean, input_std, dataset.layer, reference)
+            print(f"Input statistics match the single-layer runs (largest relative difference {worst:.1e})", flush=True)
+    elif args.check_input_stats:
+        raise ValueError("--check-input-stats needs input normalisation")
     mapper = build_mapper_from_config(model_config).to(device)
     if input_norm:
         mapper.set_input_stats(input_mean, input_std)
@@ -581,6 +619,8 @@ def main():
         del initial
         if input_norm:  # statistics always come from this run's train split
             mapper.set_input_stats(input_mean, input_std)
+    init_sha256 = parameters_sha256(mapper)
+    print(f"Initial weights sha256: {init_sha256}", flush=True)
     optimizer = build_optimizer(mapper, optim_config)
     if encoder is not None:
         mapper_parameters = sum(p.numel() for p in mapper.parameters())
@@ -707,7 +747,7 @@ def main():
     def payload_extra():
         """Extra checkpoint keys: resume state, plus step/encoder state when those options are on."""
         extra = {"rng_state": capture_rng_state(generator), "best_epoch": best_epoch,
-                 "alignment": args.alignment}
+                 "alignment": args.alignment, "init_sha256": init_sha256}
         if dataset.alignment_meta is not None:
             extra["alignment_meta"] = dataset.alignment_meta
         if input_norm_meta is not None:
@@ -726,6 +766,10 @@ def main():
     epoch_seconds = []
     epoch_bar = tqdm(range(start_epoch, num_epochs + 1), desc="Training")
     for epoch in epoch_bar:
+        expected = 1.1 * max((seconds for _, seconds in epoch_seconds), default=0)
+        if args.deadline and time.time() + expected > args.deadline:
+            print(f"Out of time before epoch {epoch}: continue with --auto-resume", flush=True)
+            sys.exit(INCOMPLETE)
         epoch_start = time.perf_counter()
         train_loss = run_epoch(
             mapper, train_loader, device, reconstruction_weight,
@@ -749,7 +793,7 @@ def main():
         if val_loss < best_val_loss:
             best_val_loss = val_loss
             best_epoch = epoch
-            torch.save(
+            save_atomic(
                 checkpoint_payload(
                     epoch, mapper, optimizer, scheduler, val_loss, best_val_loss,
                     train_config, data_config, model_config, train_losses, val_losses,
@@ -813,14 +857,16 @@ def main():
     mapper.load_state_dict(best_checkpoint["model_state_dict"])
     if encoder is not None:
         encoder.load_top_state_dict(best_checkpoint["wav2vec2_top_layers_state_dict"])
-    test_loss = run_epoch(mapper, test_loader, device, reconstruction_weight, extras=extras)
+    test_loss = None if args.skip_test else run_epoch(
+        mapper, test_loader, device, reconstruction_weight, extras=extras)
     train_s = [t for t, _ in epoch_seconds] or [float("nan")]
     total_s = [t for _, t in epoch_seconds] or [float("nan")]
     print(f"\nEpoch time over {len(total_s)} epoch(s): mean {np.mean(total_s):.1f}s "
           f"(train {np.mean(train_s):.1f}s, median {np.median(total_s):.1f}s), "
           f"best epoch {best_epoch}")
     print(f"\nTraining complete. Best val loss: {best_val_loss:.4f}")
-    print(f"Held-out test loss: {test_loss:.4f}")
+    if test_loss is not None:
+        print(f"Held-out test loss: {test_loss:.4f}")
     print(f"Best checkpoint saved to: {best_path}")
 
 

@@ -1,6 +1,7 @@
 # Fusion mapper, layers 3 + 18 (severe): plan
 
-**Status: written 2026-12-26 16:02 +0700, waiting for approval. No code and no output of a fusion model exists.**
+**Status: written 2026-12-26 16:02 +0700 (commit `e7537b2`), approved 2026-12-26 with no change to the go rule. Code added 2026-12-26 18:00 +0700; no fusion model
+has been trained.**
 Registered as Amendment 11 of `docs/ablation_plan.md`.
 
 ## Question
@@ -136,6 +137,16 @@ Point estimates, fixed now. **Go only if all hold:**
 2. Tests: per-layer normalisation equals the single-layer statistics; D3's halves are identical; F's halves are layers 3 and 18 in that order; inference
    opens the distorted file only.
 3. SMOKE on Kaggle. It needs a push of this branch, which needs approval.
+
+### Implementation notes (added with the code, before any output; hypotheses, go rule and recipe unchanged)
+
+- Trainer: `src/training/train.py --layers 3 18`. Notebook: `notebooks/kaggle_fusion.ipynb`, order F, D3, D18, one folder per model.
+- "Relative difference ≤ 1e-3" of the input statistics is the relative L2 difference of the mean vector and of the SD vector, per layer, against
+  `results/cv27_dtw_runs/input_stats_layers03_18.npz` (from the Stage 1 checkpoints). Checked before training starts.
+- The three models must start from the same weights: a SHA-256 of the initial weights is stored in each checkpoint and compared.
+- SMOKE uses 400 train and 80 validation clips and 4 epochs instead of "a few clips, 2 epochs", because a few batches do not give a usable speed. The first
+  epoch is not counted. It also times layer 3 alone, to compare the projection with the 96.9 s per epoch measured in Stage 1. Its models are deleted.
+- The run stops cleanly at 11 h and continues from the last finished epoch when its output is attached.
 
 ## Limits
 

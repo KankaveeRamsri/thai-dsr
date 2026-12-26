@@ -21,7 +21,9 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
-from src.utils.config import DEFAULT_TRAIN_CONFIG_PATH, REPO_ROOT, get_selected_layer
+from src.utils.config import (
+    DEFAULT_TRAIN_CONFIG_PATH, REPO_ROOT, get_selected_layer, layer_tuple, normalize_layer,
+)
 from src.utils.mel import compute_mel
 from src.utils.time_warp import TempoWarp, mel_frame_count
 
@@ -64,6 +66,8 @@ class DysarthricDataset(Dataset):
     ``clean/<utterance_id>.npy`` and ``tempo/<utterance_id>_<severity>.npy``
     targets written by scripts/cache_cv_mels.py with these same methods, so
     items are identical.
+    ``layer`` may also be several layers, e.g. ``(3, 18)``: their embeddings of the
+    same distorted clip are concatenated along the feature dimension, in that order.
     ``preload=True`` reads every embedding and target into RAM once.
     """
 
@@ -94,7 +98,7 @@ class DysarthricDataset(Dataset):
                 self.alignment_meta = json.load(handle)
         self.embeddings_dir = os.fspath(embeddings_dir)
         self.layer = (
-            get_selected_layer(train_config_path) if layer is None else int(layer)
+            get_selected_layer(train_config_path) if layer is None else normalize_layer(layer)
         )
 
         manifest = pd.read_csv(manifest_path)
@@ -165,14 +169,11 @@ class DysarthricDataset(Dataset):
         return path if os.path.isabs(path) else REPO_ROOT / path
 
     def _load_distorted_embedding(self, utterance_id, severity):
-        """Load the cached wav2vec2 hidden state for one distorted utterance.
+        """Load the cached wav2vec2 hidden state(s) for one distorted utterance.
 
-        Shape: (T_emb, 1024).
+        Shape: (T_emb, 1024), or (T_emb, 1024 * n) for n layers.
         """
-        path = os.path.join(
-            self.embeddings_dir, f"{utterance_id}_{severity}_layer{self.layer:02d}.npy"
-        )
-        return np.load(path)
+        return load_layers(self.embeddings_dir, f"{utterance_id}_{severity}", self.layer)
 
     def _extract_clean_mel(self, clean_path):
         """Compute a HiFi-GAN-compatible log-mel from the clean reference.
@@ -185,6 +186,12 @@ class DysarthricDataset(Dataset):
         if audio.ndim > 1:
             audio = audio.mean(axis=1)
         return compute_mel(audio, sr=sample_rate).T
+
+
+def load_layers(embeddings_dir, stem, layer):
+    """Cached ``<stem>_layer<NN>.npy``; several layers are concatenated as (T_emb, 1024 * n)."""
+    parts = [np.load(os.path.join(embeddings_dir, f"{stem}_layer{value:02d}.npy")) for value in layer_tuple(layer)]
+    return parts[0] if len(parts) == 1 else np.concatenate(parts, axis=1)
 
 
 def interpolate_embedding(embedding, target_length):

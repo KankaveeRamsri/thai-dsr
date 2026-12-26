@@ -30,7 +30,7 @@ from src.models.mapper import build_mapper_from_config
 from src.training.dataset import DysarthricDataset, collate_fn
 from src.training.input_norm import compute_train_input_stats
 from src.training.splits import row_indices_for_split
-from src.training.train import build_optimizer, run_epoch, set_seed
+from src.training.train import INCOMPLETE, build_optimizer, run_epoch, set_seed
 from src.utils.config import DEFAULT_TRAIN_CONFIG_PATH, REPO_ROOT, load_yaml_config
 from src.utils.dtw_align import DTWMap, align, feature_layer, w2v_to_mel_grid
 from src.utils.mel import HIFIGAN_SAMPLE_RATE, compute_mel
@@ -43,7 +43,6 @@ MAP_TOLERANCE, MAP_MAX_BAD = 0.05, 0.01   # mean abs mel difference; share of cl
 VAL_LOSS_TOLERANCE = 0.005
 SPLITS_PATH = REPO_ROOT / "data/manifests/cv27_th_splits.json"
 FOLDS_PATH = REPO_ROOT / "data/manifests/cv27_th_train_folds.csv"
-INCOMPLETE = 3                            # exit code: out of time, run again to continue
 
 
 def replay_schedule(checkpoint):

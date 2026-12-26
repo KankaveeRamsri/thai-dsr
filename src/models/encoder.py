@@ -22,7 +22,9 @@ from src.utils.config import (
     DEFAULT_MODEL_CONFIG_PATH,
     DEFAULT_TRAIN_CONFIG_PATH,
     get_selected_layer,
+    layer_tuple,
     load_yaml_config,
+    normalize_layer,
 )
 
 
@@ -46,7 +48,7 @@ class Wav2Vec2ContentEncoder:
         model_config_path=DEFAULT_MODEL_CONFIG_PATH,
         layer=None,
     ):
-        train_layer = get_selected_layer(train_config_path) if layer is None else int(layer)
+        train_layer = get_selected_layer(train_config_path) if layer is None else normalize_layer(layer)
         model_config = load_yaml_config(model_config_path)["encoder"]
         model_name = model_config["content_model"]
         freeze = bool(model_config["freeze"])
@@ -92,10 +94,10 @@ class Wav2Vec2ContentEncoder:
         return waveform.squeeze(0).numpy()
 
     def encode(self, wav_path):
-        """Run wav2vec2 inference on a .wav file and return one layer's hidden state.
+        """Run wav2vec2 inference on a .wav file and return the configured hidden state(s).
 
         Returns:
-            np.ndarray of shape (T, 1024).
+            np.ndarray of shape (T, 1024), or (T, 1024 * n) for n layers (concatenated in order).
         """
         audio_array = self._load_audio(wav_path)
 
@@ -107,7 +109,8 @@ class Wav2Vec2ContentEncoder:
         with torch.no_grad():
             outputs = self.model(input_values, output_hidden_states=True)
 
-        hidden_state = registered_hidden_states(outputs)[self.layer]  # (1, T, 1024)
+        states = registered_hidden_states(outputs)
+        hidden_state = torch.cat([states[layer] for layer in layer_tuple(self.layer)], dim=-1)  # (1, T, 1024 * n)
         return hidden_state.squeeze(0).cpu().numpy()
 
     def encode_all_layers(self, wav_path):

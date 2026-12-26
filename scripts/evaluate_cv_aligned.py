@@ -116,7 +116,9 @@ from src.evaluation.mapper_eval import load_vocoder  # noqa: E402
 from src.evaluation.metrics import PESQ_MODE, TARGET_SAMPLE_RATE, compute_pesq, compute_stoi, load_audio_16k  # noqa: E402
 from src.evaluation.pitch import PITCH_COLUMNS, analyze, compare  # noqa: E402
 from src.inference.run import MEL_CLAMP_MAX, MEL_CLAMP_MIN, get_device, load_mapper  # noqa: E402
-from src.utils.config import DEFAULT_MODEL_CONFIG_PATH, DEFAULT_TRAIN_CONFIG_PATH, cv_data_root  # noqa: E402
+from src.training.dataset import load_layers  # noqa: E402
+from src.utils.config import (  # noqa: E402
+    DEFAULT_MODEL_CONFIG_PATH, DEFAULT_TRAIN_CONFIG_PATH, cv_data_root, layer_label, normalize_layer)
 from src.utils.mel import HIFIGAN_SAMPLE_RATE, compute_mel  # noqa: E402
 from src.utils.time_warp import TempoWarp, fit_length, mel_frame_count  # noqa: E402
 
@@ -286,7 +288,8 @@ def main():
     parser.add_argument("--embeddings-dir", type=Path, default=None,
                         help="default: <data root>/embeddings")
     parser.add_argument("--out-dir", type=Path, default=None, help="default: <data root>/eval/test_full")
-    parser.add_argument("--layer", type=int, default=9)
+    parser.add_argument("--layer", type=int, nargs="+", default=9,
+                        help="two for a fusion mapper, e.g. --layer 3 18 (default name then ends in _layer03-18)")
     parser.add_argument("--limit", type=int, default=0, help="only the first N clips per severity (smoke test)")
     parser.add_argument("--device", default=None, help="mapper/vocoder device (default: cuda, then mps, then cpu)")
     parser.add_argument("--no-audio", action="store_true", help="do not keep the output wav files")
@@ -294,6 +297,7 @@ def main():
                         help="only (re)compute the pitch / tone metrics of an existing <out-dir>/<name>/ "
                              "from its saved audio, into pitch_metrics.csv")
     args = parser.parse_args()
+    args.layer = normalize_layer(args.layer)
     if args.system == "mapper" and not args.pitch_only and not (args.checkpoint and args.alignment):
         parser.error("--system mapper needs --checkpoint and --alignment")
     if args.system == "mapper" and args.pitch_only and not (args.name or args.alignment):
@@ -317,9 +321,9 @@ def main():
         checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     if checkpoint is not None and "input_mean" in checkpoint["model_state_dict"]:
         # ablation recipe (input normalisation, docs/ablation_plan.md Amendment 1): every layer is named
-        layer_suffix = f"_norm_layer{args.layer:02d}"
+        layer_suffix = f"_norm_layer{layer_label(args.layer)}"
     else:  # W2 recipe: layer 9 keeps the plain name
-        layer_suffix = "" if args.layer == 9 else f"_layer{args.layer:02d}"
+        layer_suffix = "" if args.layer == 9 else f"_layer{layer_label(args.layer)}"
     name = args.name or (f"mapper_{variant}{layer_suffix}" if args.system == "mapper" else args.system)
     out = out_root / name
     if args.pitch_only:
@@ -339,7 +343,7 @@ def main():
         stored_layers = {"checkpoint": checkpoint.get("wav2vec2_layer"),
                          str(run_info): json.loads(run_info.read_text()).get("layer", 9) if run_info.exists() else None}
         for source, value in stored_layers.items():
-            if value is not None and int(value) != args.layer:
+            if value is not None and normalize_layer(value) != args.layer:
                 raise SystemExit(f"--layer {args.layer} but {source} says layer {value}")
         mapper = load_mapper(args.checkpoint, device, DEFAULT_MODEL_CONFIG_PATH,
                              DEFAULT_TRAIN_CONFIG_PATH, layer=args.layer)
@@ -395,8 +399,8 @@ def main():
                 mel = compute_mel(reference_fwd, sr=TARGET_SAMPLE_RATE).T
             else:
                 n_frames = n_clean if timeline == "clean" else n_dist
-                emb = torch.from_numpy(np.load(
-                    embeddings_dir / f"{row.utterance_id}_{row.severity}_layer{args.layer:02d}.npy")).float()
+                emb = torch.from_numpy(
+                    load_layers(embeddings_dir, f"{row.utterance_id}_{row.severity}", args.layer)).float()
                 emb = F.interpolate(emb.T[None], size=n_frames, mode="linear", align_corners=False)[0].T
                 with torch.no_grad():
                     pred = mapper(emb[None].to(device), torch.tensor([n_frames], device=device))

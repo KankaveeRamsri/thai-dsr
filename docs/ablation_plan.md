@@ -859,5 +859,5 @@ speaker-unseen subset; the correct number is 7, and it was corrected here. Nothi
 
 ### Amendment 11 (2026-12-26 16:02 +0700, after all Stage 1 and baseline results, before any fusion code or output): fusion of layers 3 and 18
 
-The plan is `docs/fusion_plan.md`, **waiting for approval**. One mapper reads layers 3 and 18 of the distorted audio, with two size controls (each layer
+The plan is `docs/fusion_plan.md`, approved 2026-12-26 with no change to the go rule. One mapper reads layers 3 and 18 of the distorted audio, with two size controls (each layer
 duplicated). Go/no-go on validation, then at most one run on a test set that was already used. No earlier hypothesis, test or decision changes.
