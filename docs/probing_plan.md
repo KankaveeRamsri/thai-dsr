@@ -1,7 +1,8 @@
 # Layer probing (layers 3, 6, 9, 12, 18, 24): plan
 
-**Status: draft, waiting for approval. No feature has been extracted and no probe has been run.** Referenced
-as Amendment 9 of `docs/ablation_plan.md`. Descriptive: no hypothesis test, and no earlier decision changes.
+**Status: approved 2026-12-26 13:04 for train and validation only, with three additions (one LDA for all pairings, the
+expected pattern, disk use). When this version was committed no feature had been extracted and no probe had
+been run.** Referenced as Amendment 9 of `docs/ablation_plan.md`. Descriptive: no hypothesis test, and no earlier decision changes.
 
 ## Questions
 
@@ -27,15 +28,19 @@ extracted again on CPU so that every condition has the same origin.
 
 ## Probes: linear, one fixed setting, no tuning
 
-Features are standardised with train statistics per layer and input condition.
+Features are standardised with train statistics per layer: per input condition for F0 and content, over
+clean and severe together for the speaker probe.
 
 | target | probe | fixed setting | main score on val | chance |
 |---|---|---|---|---|
-| **Speaker** | LDA on the clip mean, then cosine | Ledoit-Wolf shrinkage, 100 dimensions | AUC, same speaker against other speakers | 0.5, checked with permuted speakers |
+| **Speaker** | LDA on the clip mean, then cosine | pooled within-class covariance, Ledoit-Wolf shrinkage, 100 dimensions | AUC, same speaker against other speakers | 0.5, checked with permuted speakers |
 | **F0** | ridge per 20 ms voiced frame, target in semitones | penalty 1,000 | R² | 0 = always the train mean |
 | **Content** | one linear layer with CTC on characters, greedy decoding | Adam 1e-3, batch 16, 30 epochs, last epoch, seed 42 | 1 − CER | the same outputs scored against other clips' sentences |
 
-- **Input conditions.** Main: fit and report on clean; fit and report on severe. Secondary: fit on clean, report
+- **The speaker LDA is fitted on clean and severe train clips together** (4,766 clip means, 379 speakers), one
+  LDA per layer, used for all three pairings below. Both sides of a severe – clean pair therefore go
+  through the same projection, and the three pairings are comparable.
+- **Input conditions for F0 and content.** Main: fit and report on clean; fit and report on severe. Secondary: fit on clean, report
   on severe. If this fails while severe-on-severe works, the information is there in another form.
 - **F0 target** = Praat F0 of the audio the layer receives, so the severe score asks what the layer
   encodes of its input. Separately, without a probe: how far the distortion moves each clip's median F0
@@ -48,16 +53,30 @@ Two disjoint groups of k clips per speaker, each averaged, 200 random draws (see
 speaker: how often its own group is closer than another speaker's group (AUC). The mean cosine gap is
 reported too.
 
-| comparison | LDA fitted on | question |
-|---|---|---|
-| clean – clean | clean | does the layer encode the speaker? |
-| severe – severe | severe | are the distorted clips of one speaker still alike? |
-| **severe – clean** | both | can distorted audio still be matched to the speaker's real voice? |
+| comparison (same LDA for all) | question |
+|---|---|
+| clean – clean | does the layer encode the speaker? |
+| severe – severe | are the distorted clips of one speaker still alike? |
+| **severe – clean** | can distorted audio still be matched to the speaker's real voice? |
 
 - k = 1 and 2 for all 48 speakers; k = 1, 2 and 4 for the 21 speakers with 8 clips. The two groups never share
   a sentence.
 - **ECAPA** goes through the same protocol as a reference that hears the audio directly.
 - Raw cosine without LDA is reported as a no-training control.
+
+## Expected pattern, written before the run
+
+| target | expected across layers 3 → 24 |
+|---|---|
+| speaker | falls with depth |
+| F0 | falls with depth |
+| content | rises up to about layer 18 |
+
+**This is informed by the Stage 1 results and is not an independent prediction**: with depth `spk_sim_other`
+fell, and layer 18 had the lowest validation CER. For speaker and F0 the pattern holds if the Spearman correlation between
+layer order and score is negative and layer 3 minus layer 24 has a 95% CI above 0. For content it holds if the
+score is highest at layer 12, 18 or 24 and the best of those minus layer 3 has a 95% CI above 0. It is checked on clean and on severe
+input separately. **Any mismatch is reported as a finding**, not explained away.
 
 ## Reading rules, fixed now
 
@@ -113,13 +132,15 @@ kept apart between its splits.
 | **total** | **about 40 min, at worst 2 h** | |
 
 - **Memory: about 3 GB at the peak.** One process, one layer and one condition at a time, 16-bit features.
-- Disk: about 16 GB in `~/data/cv-th/derived/probing/`, outside git.
+- Disk: about 16 GB in `~/data/cv-th/derived/probing/`, outside git. The script refuses to start with less
+  than 25 GB free. Once all scores are saved, the frame-level features are deleted and the pooled
+  speaker vectors are kept.
 - **Whisper comes first.** Every step can be resumed. The script refuses to start while the Whisper job holds its
   lock, and stops by itself 2.5 h after the start.
 
 ## Order of work
 
-1. Approval of this plan and of the 11.5 MB download.
+1. Approval of this plan and of the 11.5 MB download: given.
 2. Code and unit tests on synthetic features: a planted speaker, F0 and character signal must be found,
    pure noise must score at chance, and a test clip must raise an error.
 3. Overlap check, features, probes, table and figure. Commit without audio or features. Report.

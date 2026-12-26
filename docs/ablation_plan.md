@@ -810,7 +810,7 @@ designed after that gain was known.
 - **Wording:** no text, table or figure may say that a system preserves speaker identity unless the B3 rule
   passes. The sentences of H1–H3 above are hypotheses, kept as registered; results are described by metric name.
 
-### Amendment 9 (2026-12-26 12:47 +0700, draft, before any probe was run): layer probing
+### Amendment 9 (2026-12-26 12:47 +0700, approved 2026-12-26 13:04, before any probe was run): layer probing
 
 The probes announced in "Explaining the layers" (Amendment 4) are specified in `docs/probing_plan.md`: linear probes for
 speaker, F0 and content on the six layers, clean and severe input, fitted on train and reported on validation.
